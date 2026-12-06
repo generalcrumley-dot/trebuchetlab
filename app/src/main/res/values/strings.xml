@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Trebuchet Lab</string>
+    <string name="tab_blueprint">Blueprint</string>
+    <string name="tab_calculator">Calculator</string>
+    <string name="tab_build_guide">Build Guide</string>
+    <string name="sync_all_proportions">Sync All Proportions</string>
+    <string name="sync_enabled_desc">Edit any value — all parts &amp; masses rescale automatically</string>
+    <string name="sync_disabled_desc">Custom ratio mode — test non-standard parts in simulator</string>
+    <string name="fire_trebuchet">Fire Simulation</string>
+    <string name="reset_trebuchet">Cock Arm</string>
+</resources>

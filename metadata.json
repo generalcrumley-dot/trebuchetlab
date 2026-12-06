@@ -1,0 +1,6 @@
+{
+  "name": "Trebuchet Lab",
+  "description": "Proportional model trebuchet calculator, real-time physics simulator, and step-by-step build guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
