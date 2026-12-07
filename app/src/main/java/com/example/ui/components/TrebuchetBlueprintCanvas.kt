@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -50,14 +51,14 @@ import com.example.domain.model.SimulationResult
 import com.example.domain.model.TrebuchetSpec
 import com.example.domain.model.UnitSystem
 import com.example.ui.theme.JetBrainsMonoFamily
-import kotlin.math.atan2
+import com.example.ui.theme.SketchHandFamily
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
 
 enum class BlueprintViewMode(val label: String) {
-    MACHINE("Machine"),
+    MACHINE("Sketch"),
     TRAJECTORY("Flight Arc")
 }
 
@@ -76,124 +77,140 @@ fun TrebuchetBlueprintCanvas(
         frameIndex.coerceIn(0, (simulation.frames.size - 1).coerceAtLeast(0))
     )
 
-    val gridBg = MaterialTheme.colorScheme.surface
-    val minorGrid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-    val majorGrid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
-    val frameWood = MaterialTheme.colorScheme.primary
-    val frameFill = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-    val armWood = MaterialTheme.colorScheme.secondary
-    val armFill = MaterialTheme.colorScheme.secondaryContainer
-    val slingColor = MaterialTheme.colorScheme.tertiary
-    val projectileColor = MaterialTheme.colorScheme.error
+    val paperBg = MaterialTheme.colorScheme.surface
+    val minorGrid = Color.White.copy(alpha = 0.08f)
+    val majorGrid = Color.White.copy(alpha = 0.19f)
+    val marginChalk = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+    val inkColor = MaterialTheme.colorScheme.outline
+    val frameWash = Color.White.copy(alpha = 0.14f)
+    val frameInk = MaterialTheme.colorScheme.secondary
+    val armWash = MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f)
+    val armInk = MaterialTheme.colorScheme.secondary
+    val slingInk = MaterialTheme.colorScheme.tertiary
+    val projectileInk = Color.White
     val labelInk = MaterialTheme.colorScheme.onSurface
     val mutedInk = MaterialTheme.colorScheme.onSurfaceVariant
-    val cwFill = MaterialTheme.colorScheme.secondaryContainer
-    val cwStroke = MaterialTheme.colorScheme.secondary
+    val cwWash = MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f)
 
+    // Blueprint card with crisp white border and offset cyan-white shadow
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(300.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(gridBg)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
+        modifier = modifier.fillMaxWidth()
     ) {
-        Canvas(
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .testTag("trebuchet_blueprint_canvas")
-        ) {
-            drawDraftingSheet(minorGrid, majorGrid, mutedInk)
+                .matchParentSize()
+                .offset(x = 3.dp, y = 3.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(inkColor.copy(alpha = 0.20f))
+        )
 
-            if (viewMode == BlueprintViewMode.MACHINE) {
-                drawMachineView(
-                    spec = spec,
-                    simulation = simulation,
-                    frame = currentFrame,
-                    unitSystem = unitSystem,
-                    textMeasurer = textMeasurer,
-                    frameStroke = frameWood,
-                    frameFill = frameFill,
-                    armStroke = armWood,
-                    armFill = armFill,
-                    cwFill = cwFill,
-                    cwStroke = cwStroke,
-                    slingColor = slingColor,
-                    projectileColor = projectileColor,
-                    labelColor = labelInk,
-                    mutedColor = mutedInk,
-                    surfaceBg = gridBg
-                )
-            } else {
-                drawTrajectoryView(
-                    spec = spec,
-                    simulation = simulation,
-                    frame = currentFrame,
-                    unitSystem = unitSystem,
-                    textMeasurer = textMeasurer,
-                    frameStroke = frameWood,
-                    armStroke = armWood,
-                    slingColor = slingColor,
-                    projectileColor = projectileColor,
-                    labelColor = labelInk,
-                    mutedColor = mutedInk,
-                    surfaceBg = gridBg
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(306.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(paperBg)
+                .border(1.5.dp, inkColor, RoundedCornerShape(14.dp))
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("trebuchet_blueprint_canvas")
+            ) {
+                drawSketchbookPaper(minorGrid, majorGrid, marginChalk, inkColor)
+
+                if (viewMode == BlueprintViewMode.MACHINE) {
+                    drawSketchedMachineView(
+                        spec = spec,
+                        simulation = simulation,
+                        frame = currentFrame,
+                        unitSystem = unitSystem,
+                        textMeasurer = textMeasurer,
+                        inkColor = inkColor,
+                        frameInk = frameInk,
+                        frameWash = frameWash,
+                        armInk = armInk,
+                        armWash = armWash,
+                        cwWash = cwWash,
+                        slingInk = slingInk,
+                        projectileInk = projectileInk,
+                        labelColor = labelInk,
+                        mutedColor = mutedInk,
+                        paperBg = paperBg
+                    )
+                } else {
+                    drawSketchedTrajectoryView(
+                        spec = spec,
+                        simulation = simulation,
+                        frame = currentFrame,
+                        unitSystem = unitSystem,
+                        textMeasurer = textMeasurer,
+                        inkColor = inkColor,
+                        frameInk = frameInk,
+                        armInk = armInk,
+                        slingInk = slingInk,
+                        projectileInk = projectileInk,
+                        labelColor = labelInk,
+                        mutedColor = mutedInk,
+                        paperBg = paperBg
+                    )
+                }
+            }
+
+            // Ratio & profile hand-inked note at top-left
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f),
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.2.dp, inkColor),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp)
+            ) {
+                Text(
+                    text = "${String.format("%.2f", spec.armRatio)}:1 ARM • ${String.format("%.0f", spec.massRatio)}:1 MASS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                 )
             }
-        }
 
-        // Ratio & profile badge at top-left
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f),
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp)
-        ) {
-            Text(
-                text = "${String.format("%.2f", spec.armRatio)}:1 ARM  •  ${String.format("%.0f", spec.massRatio)}:1 MASS",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-            )
-        }
-
-        // Precision segmented view mode switcher at top-right
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f),
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            // Sketch / Flight Arc toggle pill at top-right
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f),
+                shape = RoundedCornerShape(9.dp),
+                border = BorderStroke(1.2.dp, inkColor),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp)
             ) {
-                BlueprintViewMode.entries.forEach { mode ->
-                    val selected = viewMode == mode
-                    Surface(
-                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                        shape = RoundedCornerShape(7.dp),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(7.dp))
-                            .clickable { viewMode = mode }
-                            .testTag("blueprint_mode_${mode.name.lowercase()}")
-                    ) {
-                        Text(
-                            text = mode.label,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                            ),
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
+                Row(
+                    modifier = Modifier.padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    BlueprintViewMode.entries.forEach { mode ->
+                        val selected = viewMode == mode
+                        Surface(
+                            color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                            shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .clickable { viewMode = mode }
+                                .testTag("blueprint_mode_${mode.name.lowercase()}")
+                        ) {
+                            Text(
+                                text = mode.label,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = SketchHandFamily,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                ),
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -201,10 +218,11 @@ fun TrebuchetBlueprintCanvas(
     }
 }
 
-private fun DrawScope.drawDraftingSheet(
+private fun DrawScope.drawSketchbookPaper(
     minorGrid: Color,
     majorGrid: Color,
-    mutedInk: Color
+    marginChalk: Color,
+    inkColor: Color
 ) {
     val minorStep = 14.dp.toPx()
     var ix = 0
@@ -216,7 +234,7 @@ private fun DrawScope.drawDraftingSheet(
             color = if (isMajor) majorGrid else minorGrid,
             start = Offset(x, 0f),
             end = Offset(x, size.height),
-            strokeWidth = if (isMajor) 1.2f else 0.75f
+            strokeWidth = if (isMajor) 1.1f else 0.7f
         )
         x += minorStep
     }
@@ -229,39 +247,48 @@ private fun DrawScope.drawDraftingSheet(
             color = if (isMajor) majorGrid else minorGrid,
             start = Offset(0f, y),
             end = Offset(size.width, y),
-            strokeWidth = if (isMajor) 1.2f else 0.75f
+            strokeWidth = if (isMajor) 1.1f else 0.7f
         )
         y += minorStep
     }
 
-    // Subtle CAD sheet inner border & corner ticks
+    // Subtle notebook red-chalk vertical rule near left margin
+    val marginX = 20.dp.toPx()
+    drawLine(
+        color = marginChalk,
+        start = Offset(marginX, 10.dp.toPx()),
+        end = Offset(marginX, size.height - 10.dp.toPx()),
+        strokeWidth = 1.2.dp.toPx()
+    )
+
+    // Hand-inked inner sketch border (double loose stroke)
     val inset = 7.dp.toPx()
     drawRoundRect(
-        color = mutedInk.copy(alpha = 0.25f),
+        color = inkColor.copy(alpha = 0.22f),
         topLeft = Offset(inset, inset),
         size = Size(size.width - inset * 2f, size.height - inset * 2f),
-        cornerRadius = CornerRadius(12.dp.toPx()),
+        cornerRadius = CornerRadius(8.dp.toPx()),
         style = Stroke(width = 1.dp.toPx())
     )
 }
 
-private fun DrawScope.drawMachineView(
+private fun DrawScope.drawSketchedMachineView(
     spec: TrebuchetSpec,
     simulation: SimulationResult,
     frame: SimulationFrame?,
     unitSystem: UnitSystem,
     textMeasurer: TextMeasurer,
-    frameStroke: Color,
-    frameFill: Color,
-    armStroke: Color,
-    armFill: Color,
-    cwFill: Color,
-    cwStroke: Color,
-    slingColor: Color,
-    projectileColor: Color,
+    inkColor: Color,
+    frameInk: Color,
+    frameWash: Color,
+    armInk: Color,
+    armWash: Color,
+    cwWash: Color,
+    slingInk: Color,
+    projectileInk: Color,
     labelColor: Color,
     mutedColor: Color,
-    surfaceBg: Color
+    paperBg: Color
 ) {
     val l1 = spec.shortArmM
     val l2 = spec.longArmM
@@ -275,7 +302,7 @@ private fun DrawScope.drawMachineView(
 
     val padX = 28.dp.toPx()
     val padTop = 50.dp.toPx()
-    val padBottom = 34.dp.toPx()
+    val padBottom = 36.dp.toPx()
 
     val usableW = size.width - padX * 2f
     val usableH = size.height - padTop - padBottom
@@ -289,27 +316,28 @@ private fun DrawScope.drawMachineView(
         y = groundY - (wy * scale).toFloat()
     )
 
-    // Ground datum line + subtle earth hatch ticks
-    val gLeft = 14.dp.toPx()
+    // Hand-sketched ground line + cross-hatched earth shading
+    val gLeft = 16.dp.toPx()
     val gRight = size.width - 14.dp.toPx()
-    drawLine(
-        color = mutedColor.copy(alpha = 0.65f),
+    drawSketchLine(
         start = Offset(gLeft, groundY),
         end = Offset(gRight, groundY),
-        strokeWidth = 1.6.dp.toPx()
+        inkColor = inkColor.copy(alpha = 0.78f),
+        strokeWidth = 1.6.dp.toPx(),
+        bowPx = 1.1f
     )
     var hx = gLeft + 8.dp.toPx()
     while (hx < gRight - 6.dp.toPx()) {
         drawLine(
-            color = mutedColor.copy(alpha = 0.30f),
-            start = Offset(hx, groundY),
-            end = Offset(hx - 4.dp.toPx(), groundY + 5.dp.toPx()),
-            strokeWidth = 1.dp.toPx()
+            color = mutedColor.copy(alpha = 0.36f),
+            start = Offset(hx, groundY + 1.dp.toPx()),
+            end = Offset(hx - 5.dp.toPx(), groundY + 7.dp.toPx()),
+            strokeWidth = 1.dp.toPx(),
+            cap = StrokeCap.Round
         )
-        hx += 12.dp.toPx()
+        hx += 10.dp.toPx()
     }
 
-    // Structural sizing
     val baseLeft = -baseL * 0.56
     val baseRight = baseL * 0.44
     val baseBeamH = max(spec.beamDepthM * 0.85, h * 0.045)
@@ -321,62 +349,60 @@ private fun DrawScope.drawMachineView(
     val leftFoot = toScreen(-splay, baseBeamH * 0.45)
     val rightFoot = toScreen(splay, baseBeamH * 0.45)
 
-    // Mid-height horizontal collar beam (behind uprights)
+    // Mid-height collar beam
     val braceLeft = toScreen(-splay * 0.56, h * 0.44)
     val braceRight = toScreen(splay * 0.56, h * 0.44)
-    drawBeamSegment(
+    drawSketchedBeam(
         start = braceLeft,
         end = braceRight,
-        thicknessPx = uprightPx * 0.8f,
-        fillColor = frameFill,
-        strokeColor = frameStroke
+        thicknessPx = uprightPx * 0.82f,
+        washColor = frameWash,
+        inkColor = inkColor
     )
 
-    // A-Frame angled timber uprights
-    drawBeamSegment(
+    // A-Frame timber uprights with subtle wood grain & double ink stroke
+    drawSketchedBeam(
         start = leftFoot,
         end = pivotScreen,
         thicknessPx = uprightPx,
-        fillColor = frameFill,
-        strokeColor = frameStroke
+        washColor = frameWash,
+        inkColor = inkColor
     )
-    drawBeamSegment(
+    drawSketchedBeam(
         start = rightFoot,
         end = pivotScreen,
         thicknessPx = uprightPx,
-        fillColor = frameFill,
-        strokeColor = frameStroke
+        washColor = frameWash,
+        inkColor = inkColor
     )
 
     // Base rail timber sill
     val baseStart = toScreen(baseLeft, baseBeamH * 0.45)
     val baseEnd = toScreen(baseRight, baseBeamH * 0.45)
-    drawBeamSegment(
+    drawSketchedBeam(
         start = baseStart,
         end = baseEnd,
         thicknessPx = beamPx,
-        fillColor = frameFill,
-        strokeColor = frameStroke
+        washColor = frameWash,
+        inkColor = inkColor
     )
 
-    // Center sling trough guide rail resting on base
-    val troughStart = toScreen(-baseL * 0.46, baseBeamH * 1.05)
-    val troughEnd = toScreen(baseL * 0.30, baseBeamH * 1.05)
-    drawLine(
-        color = frameStroke.copy(alpha = 0.85f),
-        start = troughStart,
-        end = troughEnd,
-        strokeWidth = 2.dp.toPx(),
-        cap = StrokeCap.Round
+    // Guide trough rail along base
+    drawSketchLine(
+        start = toScreen(-baseL * 0.46, baseBeamH * 1.08),
+        end = toScreen(baseL * 0.30, baseBeamH * 1.08),
+        inkColor = frameInk,
+        strokeWidth = 1.8.dp.toPx(),
+        bowPx = 0.6f
     )
 
-    // Gusset joinery rivets at A-frame feet
-    drawCircle(color = frameStroke, radius = 2.2.dp.toPx(), center = leftFoot)
-    drawCircle(color = frameStroke, radius = 2.2.dp.toPx(), center = rightFoot)
-    drawCircle(color = frameStroke, radius = 1.8.dp.toPx(), center = braceLeft)
-    drawCircle(color = frameStroke, radius = 1.8.dp.toPx(), center = braceRight)
+    // Sketch joinery pegs
+    drawCircle(color = inkColor, radius = 2.dp.toPx(), center = leftFoot)
+    drawCircle(color = inkColor, radius = 2.dp.toPx(), center = rightFoot)
+    drawCircle(color = inkColor, radius = 1.6.dp.toPx(), center = braceLeft)
+    drawCircle(color = inkColor, radius = 1.6.dp.toPx(), center = braceRight)
 
-    // Pose from simulation frame (or cocked default)
+    // Pose from simulation frame
     val theta = frame?.thetaRad ?: Math.toRadians(48.0)
     val psi = frame?.psiRad ?: 0.0
     val alpha = frame?.alphaRad ?: Math.toRadians(-82.0)
@@ -390,19 +416,19 @@ private fun DrawScope.drawMachineView(
     val tipScreen = toScreen(tipWx, tipWy)
     val cwPinScreen = toScreen(cwPinWx, cwPinWy)
 
-    // Tapered throwing arm beam (thicker at CW/axle end, gracefully tapered to tip)
+    // Tapered hand-sketched throwing arm
     val armThickBase = (spec.beamDepthM * scale).toFloat().coerceIn(7.dp.toPx(), 14.dp.toPx())
-    val armThickTip = (armThickBase * 0.56f).coerceAtLeast(3.5.dp.toPx())
-    drawTaperedBeam(
+    val armThickTip = (armThickBase * 0.54f).coerceAtLeast(3.5.dp.toPx())
+    drawSketchedTaperedBeam(
         start = cwPinScreen,
         end = tipScreen,
         startThicknessPx = armThickBase,
         endThicknessPx = armThickTip,
-        fillColor = armFill,
-        strokeColor = armStroke
+        washColor = armWash,
+        inkColor = inkColor
     )
 
-    // Release pin protruding from throwing arm tip
+    // Release pin at tip
     val armDir = Offset(tipScreen.x - cwPinScreen.x, tipScreen.y - cwPinScreen.y)
     val armLen = hypot(armDir.x, armDir.y).coerceAtLeast(1f)
     val ux = armDir.x / armLen
@@ -411,22 +437,22 @@ private fun DrawScope.drawMachineView(
     val pinDirX = (ux * cos(pinAngle) - uy * sin(pinAngle)).toFloat()
     val pinDirY = (ux * sin(pinAngle) + uy * cos(pinAngle)).toFloat()
     val pinLenPx = 8.dp.toPx()
-    drawLine(
-        color = labelColor,
+    drawSketchLine(
         start = tipScreen,
         end = Offset(tipScreen.x + pinDirX * pinLenPx, tipScreen.y + pinDirY * pinLenPx),
+        inkColor = inkColor,
         strokeWidth = 2.dp.toPx(),
-        cap = StrokeCap.Round
+        bowPx = 0.4f
     )
 
-    // Hinged counterweight V-hanger & trapezoidal ballast hopper
+    // Hinged Counterweight Basket with diagonal pen cross-hatching
     val cwCenterWx = cwPinWx + lcw * sin(psi)
     val cwCenterWy = cwPinWy - lcw * cos(psi)
     val cwCenterScreen = toScreen(cwCenterWx, cwCenterWy)
 
-    val boxTopW = (l1 * 0.58 * scale).toFloat().coerceIn(16.dp.toPx(), 38.dp.toPx())
-    val boxBotW = (l1 * 0.84 * scale).toFloat().coerceIn(22.dp.toPx(), 54.dp.toPx())
-    val boxH = (l1 * 0.68 * scale).toFloat().coerceIn(18.dp.toPx(), 44.dp.toPx())
+    val boxTopW = (l1 * 0.58 * scale).toFloat().coerceIn(18.dp.toPx(), 40.dp.toPx())
+    val boxBotW = (l1 * 0.84 * scale).toFloat().coerceIn(24.dp.toPx(), 54.dp.toPx())
+    val boxH = (l1 * 0.68 * scale).toFloat().coerceIn(20.dp.toPx(), 46.dp.toPx())
 
     rotate(
         degrees = (-Math.toDegrees(psi)).toFloat(),
@@ -436,85 +462,104 @@ private fun DrawScope.drawMachineView(
         val topY = cwPinScreen.y + hangerDropPx - boxH * 0.32f
         val botY = topY + boxH
 
-        // Dual hanger struts from CW hinge pin to basket shoulders
-        drawLine(
-            color = cwStroke,
+        drawSketchLine(
             start = cwPinScreen,
             end = Offset(cwPinScreen.x - boxTopW * 0.40f, topY + 2.dp.toPx()),
-            strokeWidth = 2.2.dp.toPx(),
-            cap = StrokeCap.Round
+            inkColor = inkColor,
+            strokeWidth = 2.dp.toPx(),
+            bowPx = 0.7f
         )
-        drawLine(
-            color = cwStroke,
+        drawSketchLine(
             start = cwPinScreen,
             end = Offset(cwPinScreen.x + boxTopW * 0.40f, topY + 2.dp.toPx()),
-            strokeWidth = 2.2.dp.toPx(),
-            cap = StrokeCap.Round
+            inkColor = inkColor,
+            strokeWidth = 2.dp.toPx(),
+            bowPx = -0.7f
         )
 
-        // Trapezoidal hopper path
+        val p1 = Offset(cwPinScreen.x - boxTopW * 0.5f, topY)
+        val p2 = Offset(cwPinScreen.x + boxTopW * 0.5f, topY)
+        val p3 = Offset(cwPinScreen.x + boxBotW * 0.5f, botY)
+        val p4 = Offset(cwPinScreen.x - boxBotW * 0.5f, botY)
+
         val hopperPath = Path().apply {
-            moveTo(cwPinScreen.x - boxTopW * 0.5f, topY)
-            lineTo(cwPinScreen.x + boxTopW * 0.5f, topY)
-            lineTo(cwPinScreen.x + boxBotW * 0.5f, botY)
-            lineTo(cwPinScreen.x - boxBotW * 0.5f, botY)
+            moveTo(p1.x, p1.y)
+            lineTo(p2.x, p2.y)
+            lineTo(p3.x, p3.y)
+            lineTo(p4.x, p4.y)
             close()
         }
-        drawPath(path = hopperPath, color = cwFill)
-        drawPath(
-            path = hopperPath,
-            color = cwStroke,
-            style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round)
-        )
-        // Steel ballast band across hopper
+        drawPath(path = hopperPath, color = cwWash)
+
+        // Pen cross-hatching inside hopper
+        val hatchSteps = 5
+        for (i in 1 until hatchSteps) {
+            val t = i.toFloat() / hatchSteps
+            val topX = p1.x + (p2.x - p1.x) * t
+            val botX = p4.x + (p3.x - p4.x) * (t - 0.14f).coerceIn(0.05f, 0.95f)
+            drawLine(
+                color = inkColor.copy(alpha = 0.32f),
+                start = Offset(topX, topY + 2.dp.toPx()),
+                end = Offset(botX, botY - 2.dp.toPx()),
+                strokeWidth = 0.9.dp.toPx()
+            )
+        }
+
+        // Hand-inked double outline with slight architectural corner overshoot
+        drawSketchLine(p1, p2, inkColor, 1.8.dp.toPx(), bowPx = 0.6f, overshootPx = 2.dp.toPx())
+        drawSketchLine(p2, p3, inkColor, 1.8.dp.toPx(), bowPx = 0.6f, overshootPx = 2.dp.toPx())
+        drawSketchLine(p3, p4, inkColor, 1.8.dp.toPx(), bowPx = -0.6f, overshootPx = 2.dp.toPx())
+        drawSketchLine(p4, p1, inkColor, 1.8.dp.toPx(), bowPx = -0.6f, overshootPx = 2.dp.toPx())
+
         val midY = (topY + botY) * 0.52f
         val midHalfW = (boxTopW + boxBotW) * 0.25f
-        drawLine(
-            color = cwStroke.copy(alpha = 0.6f),
+        drawSketchLine(
             start = Offset(cwPinScreen.x - midHalfW, midY),
             end = Offset(cwPinScreen.x + midHalfW, midY),
-            strokeWidth = 1.6.dp.toPx()
+            inkColor = inkColor.copy(alpha = 0.7f),
+            strokeWidth = 1.4.dp.toPx(),
+            bowPx = 0.5f
         )
     }
 
-    // Sling & spherical projectile
+    // Sling cord & cross-hatched projectile
     if (!isReleased) {
         val projWx = frame?.projectileX ?: (tipWx - ls * sin(alpha))
         val projWy = frame?.projectileY ?: (tipWy - ls * cos(alpha))
         val projScreen = toScreen(projWx, projWy)
 
-        drawLine(
-            color = slingColor,
+        drawSketchLine(
             start = tipScreen,
             end = projScreen,
-            strokeWidth = 2.2.dp.toPx(),
-            cap = StrokeCap.Round
+            inkColor = slingInk,
+            strokeWidth = 2.dp.toPx(),
+            bowPx = 1.5f
         )
-        drawProjectileSphere(projScreen, 6.2.dp.toPx(), projectileColor)
+        drawSketchedProjectile(projScreen, 6.2.dp.toPx(), projectileInk, inkColor)
     } else if (frame != null) {
         val whipWx = tipWx - ls * 0.85 * sin(alpha)
         val whipWy = tipWy - ls * 0.85 * cos(alpha)
         drawLine(
-            color = slingColor.copy(alpha = 0.65f),
+            color = slingInk.copy(alpha = 0.65f),
             start = tipScreen,
             end = toScreen(whipWx, whipWy),
-            strokeWidth = 2.dp.toPx(),
+            strokeWidth = 1.8.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
         )
         val projScreen = toScreen(frame.projectileX, frame.projectileY)
         if (projScreen.x in 0f..size.width && projScreen.y in 0f..size.height) {
-            drawProjectileSphere(projScreen, 6.5.dp.toPx(), projectileColor)
+            drawSketchedProjectile(projScreen, 6.5.dp.toPx(), projectileInk, inkColor)
         }
     }
 
-    // Brass axle bearing collar & CW hinge pin
-    drawCircle(color = armStroke, radius = 6.2.dp.toPx(), center = pivotScreen)
-    drawCircle(color = labelColor, radius = 3.8.dp.toPx(), center = pivotScreen)
-    drawCircle(color = surfaceBg, radius = 1.6.dp.toPx(), center = pivotScreen)
-    drawCircle(color = labelColor, radius = 3.4.dp.toPx(), center = cwPinScreen)
-    drawCircle(color = surfaceBg, radius = 1.2.dp.toPx(), center = cwPinScreen)
+    // Axle collar & hinge pin circles
+    drawCircle(color = armWash, radius = 6.dp.toPx(), center = pivotScreen)
+    drawCircle(color = inkColor, radius = 6.dp.toPx(), center = pivotScreen, style = Stroke(width = 1.6.dp.toPx()))
+    drawCircle(color = inkColor, radius = 2.8.dp.toPx(), center = pivotScreen)
+    drawCircle(color = paperBg, radius = 3.2.dp.toPx(), center = cwPinScreen)
+    drawCircle(color = inkColor, radius = 3.2.dp.toPx(), center = cwPinScreen, style = Stroke(width = 1.5.dp.toPx()))
 
-    // Launch trajectory preview dashed line
+    // Hand-sketched dashed trajectory arc
     if (simulation.trajectoryPoints.size > 1) {
         val trajPath = Path()
         simulation.trajectoryPoints.forEachIndexed { idx, (tx, ty) ->
@@ -523,16 +568,16 @@ private fun DrawScope.drawMachineView(
         }
         drawPath(
             path = trajPath,
-            color = projectileColor.copy(alpha = 0.42f),
+            color = projectileInk.copy(alpha = 0.48f),
             style = Stroke(
-                width = 2.dp.toPx(),
+                width = 1.8.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
                 cap = StrokeCap.Round
             )
         )
     }
 
-    // CAD Dimension lines & callout badges when cocked at frame 0
+    // Hand-lettered Sketch Dimension Callouts at rest
     if (frame == null || frame.timeSec < 0.01) {
         val textStyle = TextStyle(
             fontFamily = JetBrainsMonoFamily,
@@ -540,95 +585,92 @@ private fun DrawScope.drawMachineView(
             fontWeight = FontWeight.Medium,
             color = labelColor
         )
-        // Vertical Pivot Height H dimension line with top/bottom ticks
         val dimX = toScreen(splay + baseL * 0.17, 0.0).x
         val dimTop = pivotScreen.y
-        drawCadDimensionLine(
+        drawSketchDimensionLine(
             start = Offset(dimX, groundY),
             end = Offset(dimX, dimTop),
             tickPerp = Offset(4.dp.toPx(), 0f),
-            color = mutedColor.copy(alpha = 0.8f)
+            color = mutedColor.copy(alpha = 0.85f)
         )
-        // Extension lines from pivot & ground
         drawLine(
             color = mutedColor.copy(alpha = 0.35f),
             start = Offset(pivotScreen.x + 8.dp.toPx(), dimTop),
             end = Offset(dimX + 4.dp.toPx(), dimTop),
-            strokeWidth = 0.8.dp.toPx()
+            strokeWidth = 0.8.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f))
         )
-        drawDimensionBadge(
+        drawSketchCalloutBadge(
             textMeasurer = textMeasurer,
             text = "H ${TrebuchetCalculator.formatLength(h, unitSystem)}",
             center = Offset(dimX + 6.dp.toPx(), (groundY + dimTop) * 0.5f),
             style = textStyle,
-            bgColor = surfaceBg.copy(alpha = 0.92f),
-            borderColor = mutedColor.copy(alpha = 0.35f),
+            bgColor = paperBg.copy(alpha = 0.92f),
+            borderColor = inkColor.copy(alpha = 0.45f),
             alignLeft = true
         )
 
-        // Base length dimension line below ground
-        val baseDimY = groundY + 14.dp.toPx()
-        drawCadDimensionLine(
+        val baseDimY = groundY + 16.dp.toPx()
+        drawSketchDimensionLine(
             start = Offset(baseStart.x, baseDimY),
             end = Offset(baseEnd.x, baseDimY),
             tickPerp = Offset(0f, 3.5.dp.toPx()),
-            color = mutedColor.copy(alpha = 0.8f)
+            color = mutedColor.copy(alpha = 0.85f)
         )
-        drawDimensionBadge(
+        drawSketchCalloutBadge(
             textMeasurer = textMeasurer,
             text = "Base ${TrebuchetCalculator.formatLength(baseL, unitSystem)}",
             center = Offset((baseStart.x + baseEnd.x) * 0.5f, baseDimY),
             style = textStyle,
-            bgColor = surfaceBg.copy(alpha = 0.95f),
-            borderColor = mutedColor.copy(alpha = 0.3f),
+            bgColor = paperBg.copy(alpha = 0.96f),
+            borderColor = inkColor.copy(alpha = 0.4f),
             alignLeft = false
         )
 
-        // Long Arm L2 badge
         val armMid = Offset(
             (pivotScreen.x + tipScreen.x) * 0.5f - 10.dp.toPx(),
             (pivotScreen.y + tipScreen.y) * 0.5f - 18.dp.toPx()
         )
-        drawDimensionBadge(
+        drawSketchCalloutBadge(
             textMeasurer = textMeasurer,
             text = "L₂ ${TrebuchetCalculator.formatLength(l2, unitSystem)}",
             center = armMid,
             style = textStyle,
-            bgColor = surfaceBg.copy(alpha = 0.92f),
-            borderColor = armStroke.copy(alpha = 0.45f),
+            bgColor = paperBg.copy(alpha = 0.94f),
+            borderColor = armInk.copy(alpha = 0.65f),
             alignLeft = false
         )
 
-        // Short Arm L1 badge
         val shortMid = Offset(
             (pivotScreen.x + cwPinScreen.x) * 0.5f + 12.dp.toPx(),
             (pivotScreen.y + cwPinScreen.y) * 0.5f - 14.dp.toPx()
         )
-        drawDimensionBadge(
+        drawSketchCalloutBadge(
             textMeasurer = textMeasurer,
             text = "L₁ ${TrebuchetCalculator.formatLength(l1, unitSystem)}",
             center = shortMid,
             style = textStyle,
-            bgColor = surfaceBg.copy(alpha = 0.92f),
-            borderColor = armStroke.copy(alpha = 0.45f),
+            bgColor = paperBg.copy(alpha = 0.94f),
+            borderColor = armInk.copy(alpha = 0.65f),
             alignLeft = true
         )
     }
 }
 
-private fun DrawScope.drawTrajectoryView(
+private fun DrawScope.drawSketchedTrajectoryView(
     spec: TrebuchetSpec,
     simulation: SimulationResult,
     frame: SimulationFrame?,
     unitSystem: UnitSystem,
     textMeasurer: TextMeasurer,
-    frameStroke: Color,
-    armStroke: Color,
-    slingColor: Color,
-    projectileColor: Color,
+    inkColor: Color,
+    frameInk: Color,
+    armInk: Color,
+    slingInk: Color,
+    projectileInk: Color,
     labelColor: Color,
     mutedColor: Color,
-    surfaceBg: Color
+    paperBg: Color
 ) {
     val maxX = max(simulation.rangeM * 1.14, spec.baseLengthM * 2.5)
     val maxY = max(simulation.maxHeightM * 1.28, spec.pivotHeightM * 1.85)
@@ -650,42 +692,29 @@ private fun DrawScope.drawTrajectoryView(
         y = groundY - (wy * scale).toFloat()
     )
 
-    // Ground datum + range ruler ticks
-    drawLine(
-        color = mutedColor.copy(alpha = 0.65f),
-        start = Offset(12.dp.toPx(), groundY),
+    // Hand-sketched ground datum
+    drawSketchLine(
+        start = Offset(14.dp.toPx(), groundY),
         end = Offset(size.width - 12.dp.toPx(), groundY),
-        strokeWidth = 1.6.dp.toPx()
+        inkColor = inkColor.copy(alpha = 0.78f),
+        strokeWidth = 1.5.dp.toPx(),
+        bowPx = 0.9f
     )
-    if (simulation.rangeM > 0.5) {
-        val quarter = simulation.rangeM * 0.25
-        for (i in 1..4) {
-            val tickX = toScreen(quarter * i, 0.0).x
-            if (tickX < size.width - 14.dp.toPx()) {
-                drawLine(
-                    color = mutedColor.copy(alpha = 0.55f),
-                    start = Offset(tickX, groundY - 3.dp.toPx()),
-                    end = Offset(tickX, groundY + 4.dp.toPx()),
-                    strokeWidth = 1.2.dp.toPx()
-                )
-            }
-        }
-    }
 
-    // Miniature trebuchet at origin
+    // Miniature sketched trebuchet
     val pivotScreen = toScreen(0.0, spec.pivotHeightM)
     val splay = spec.baseLengthM * 0.2
-    drawLine(frameStroke, toScreen(-splay, 0.0), pivotScreen, strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
-    drawLine(frameStroke, toScreen(splay, 0.0), pivotScreen, strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
-    drawLine(frameStroke, toScreen(-spec.baseLengthM * 0.5, 0.0), toScreen(spec.baseLengthM * 0.5, 0.0), strokeWidth = 3.2.dp.toPx(), cap = StrokeCap.Round)
+    drawSketchLine(toScreen(-splay, 0.0), pivotScreen, inkColor, 2.2.dp.toPx(), 0.5f)
+    drawSketchLine(toScreen(splay, 0.0), pivotScreen, inkColor, 2.2.dp.toPx(), -0.5f)
+    drawSketchLine(toScreen(-spec.baseLengthM * 0.5, 0.0), toScreen(spec.baseLengthM * 0.5, 0.0), frameInk, 2.8.dp.toPx(), 0.4f)
 
     val theta = frame?.thetaRad ?: Math.toRadians(48.0)
     val tipScreen = toScreen(-spec.longArmM * sin(theta), spec.pivotHeightM - spec.longArmM * cos(theta))
     val cwScreen = toScreen(spec.shortArmM * sin(theta), spec.pivotHeightM + spec.shortArmM * cos(theta))
-    drawLine(armStroke, cwScreen, tipScreen, strokeWidth = 3.2.dp.toPx(), cap = StrokeCap.Round)
-    drawCircle(color = labelColor, radius = 2.5.dp.toPx(), center = pivotScreen)
+    drawSketchLine(cwScreen, tipScreen, armInk, 2.8.dp.toPx(), 0.6f)
+    drawCircle(color = inkColor, radius = 2.5.dp.toPx(), center = pivotScreen)
 
-    // Ballistic trajectory arc with subtle fill-under-curve wash
+    // Sketched trajectory arc + subtle watercolor wash
     if (simulation.trajectoryPoints.size > 1) {
         val path = Path()
         val fillPath = Path()
@@ -707,22 +736,22 @@ private fun DrawScope.drawTrajectoryView(
         drawPath(
             path = fillPath,
             brush = Brush.verticalGradient(
-                colors = listOf(slingColor.copy(alpha = 0.16f), Color.Transparent),
+                colors = listOf(slingInk.copy(alpha = 0.14f), Color.Transparent),
                 startY = padTop,
                 endY = groundY
             )
         )
         drawPath(
             path = path,
-            color = slingColor,
+            color = slingInk,
             style = Stroke(
-                width = 2.6.dp.toPx(),
+                width = 2.4.dp.toPx(),
                 cap = StrokeCap.Round,
-                join = StrokeJoin.Round
+                join = StrokeJoin.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 6f))
             )
         )
 
-        // Apex marker
         val apexPoint = simulation.trajectoryPoints.maxByOrNull { it.second }
         if (apexPoint != null) {
             val apexScreen = toScreen(apexPoint.first, apexPoint.second)
@@ -733,58 +762,92 @@ private fun DrawScope.drawTrajectoryView(
                 strokeWidth = 1.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f))
             )
-            drawCircle(color = slingColor, radius = 3.dp.toPx(), center = apexScreen)
+            drawCircle(color = slingInk, radius = 3.dp.toPx(), center = apexScreen)
             val style = TextStyle(
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
                 color = labelColor
             )
-            drawDimensionBadge(
+            drawSketchCalloutBadge(
                 textMeasurer = textMeasurer,
                 text = "Apex ${TrebuchetCalculator.formatRange(simulation.maxHeightM, unitSystem)}",
                 center = Offset(apexScreen.x, apexScreen.y - 14.dp.toPx()),
                 style = style,
-                bgColor = surfaceBg.copy(alpha = 0.90f),
-                borderColor = mutedColor.copy(alpha = 0.35f),
+                bgColor = paperBg.copy(alpha = 0.92f),
+                borderColor = inkColor.copy(alpha = 0.4f),
                 alignLeft = false
             )
         }
 
-        // Landing impact marker
         val landPt = toScreen(simulation.rangeM, 0.0)
-        drawCircle(color = projectileColor.copy(alpha = 0.25f), radius = 9.dp.toPx(), center = landPt)
-        drawCircle(color = projectileColor, radius = 4.5.dp.toPx(), center = landPt)
+        drawCircle(color = projectileInk.copy(alpha = 0.2f), radius = 9.dp.toPx(), center = landPt)
+        drawCircle(color = projectileInk, radius = 4.5.dp.toPx(), center = landPt)
         val rangeStyle = TextStyle(
             fontFamily = JetBrainsMonoFamily,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            color = projectileColor
+            color = projectileInk
         )
-        drawDimensionBadge(
+        drawSketchCalloutBadge(
             textMeasurer = textMeasurer,
             text = TrebuchetCalculator.formatRange(simulation.rangeM, unitSystem),
             center = Offset(landPt.x - 10.dp.toPx(), groundY + 16.dp.toPx()),
             style = rangeStyle,
-            bgColor = surfaceBg.copy(alpha = 0.92f),
-            borderColor = projectileColor.copy(alpha = 0.4f),
+            bgColor = paperBg.copy(alpha = 0.94f),
+            borderColor = projectileInk.copy(alpha = 0.55f),
             alignLeft = false
         )
     }
 
-    // Current animated projectile dot
     if (frame != null) {
         val pScreen = toScreen(frame.projectileX, frame.projectileY)
-        drawProjectileSphere(pScreen, 6.dp.toPx(), projectileColor)
+        drawSketchedProjectile(pScreen, 6.dp.toPx(), projectileInk, inkColor)
     }
 }
 
-private fun DrawScope.drawBeamSegment(
+/**
+ * Draws an organic hand-inked double-pass stroke with slight pen bow and optional corner overshoot.
+ */
+private fun DrawScope.drawSketchLine(
+    start: Offset,
+    end: Offset,
+    inkColor: Color,
+    strokeWidth: Float,
+    bowPx: Float = 1.0f,
+    overshootPx: Float = 0f
+) {
+    val dx = end.x - start.x
+    val dy = end.y - start.y
+    val len = hypot(dx, dy).coerceAtLeast(1f)
+    val tx = dx / len
+    val ty = dy / len
+    val nx = -ty
+    val ny = tx
+
+    val s = Offset(start.x - tx * overshootPx, start.y - ty * overshootPx)
+    val e = Offset(end.x + tx * overshootPx, end.y + ty * overshootPx)
+    val mid1 = Offset((s.x + e.x) * 0.5f + nx * bowPx, (s.y + e.y) * 0.5f + ny * bowPx)
+    val mid2 = Offset((s.x + e.x) * 0.5f - nx * bowPx * 0.8f, (s.y + e.y) * 0.5f - ny * bowPx * 0.8f)
+
+    val path1 = Path().apply {
+        moveTo(s.x, s.y)
+        quadraticTo(mid1.x, mid1.y, e.x, e.y)
+    }
+    val path2 = Path().apply {
+        moveTo(s.x + nx * 0.6f, s.y + ny * 0.6f)
+        quadraticTo(mid2.x, mid2.y, e.x - nx * 0.5f, e.y - ny * 0.5f)
+    }
+    drawPath(path1, color = inkColor, style = Stroke(width = strokeWidth, cap = StrokeCap.Round))
+    drawPath(path2, color = inkColor.copy(alpha = 0.36f), style = Stroke(width = strokeWidth * 0.58f, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawSketchedBeam(
     start: Offset,
     end: Offset,
     thicknessPx: Float,
-    fillColor: Color,
-    strokeColor: Color
+    washColor: Color,
+    inkColor: Color
 ) {
     val dx = end.x - start.x
     val dy = end.y - start.y
@@ -792,28 +855,44 @@ private fun DrawScope.drawBeamSegment(
     val nx = (-dy / len) * (thicknessPx * 0.5f)
     val ny = (dx / len) * (thicknessPx * 0.5f)
 
-    val path = Path().apply {
-        moveTo(start.x + nx, start.y + ny)
-        lineTo(end.x + nx, end.y + ny)
-        lineTo(end.x - nx, end.y - ny)
-        lineTo(start.x - nx, start.y - ny)
+    val p1 = Offset(start.x + nx, start.y + ny)
+    val p2 = Offset(end.x + nx, end.y + ny)
+    val p3 = Offset(end.x - nx, end.y - ny)
+    val p4 = Offset(start.x - nx, start.y - ny)
+
+    val fillPath = Path().apply {
+        moveTo(p1.x, p1.y)
+        lineTo(p2.x, p2.y)
+        lineTo(p3.x, p3.y)
+        lineTo(p4.x, p4.y)
         close()
     }
-    drawPath(path = path, color = fillColor)
-    drawPath(
-        path = path,
-        color = strokeColor,
-        style = Stroke(width = 1.6.dp.toPx(), join = StrokeJoin.Round)
+    drawPath(path = fillPath, color = washColor)
+
+    // Hand-inked edges with subtle architectural corner overshoot
+    val over = 2.dp.toPx()
+    drawSketchLine(p1, p2, inkColor, 1.5.dp.toPx(), bowPx = 0.8f, overshootPx = over)
+    drawSketchLine(p2, p3, inkColor, 1.4.dp.toPx(), bowPx = 0.4f, overshootPx = over * 0.6f)
+    drawSketchLine(p3, p4, inkColor, 1.5.dp.toPx(), bowPx = -0.8f, overshootPx = over)
+    drawSketchLine(p4, p1, inkColor, 1.4.dp.toPx(), bowPx = -0.4f, overshootPx = over * 0.6f)
+
+    // Wood grain sketch dash
+    drawLine(
+        color = inkColor.copy(alpha = 0.24f),
+        start = start,
+        end = end,
+        strokeWidth = 0.9.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))
     )
 }
 
-private fun DrawScope.drawTaperedBeam(
+private fun DrawScope.drawSketchedTaperedBeam(
     start: Offset,
     end: Offset,
     startThicknessPx: Float,
     endThicknessPx: Float,
-    fillColor: Color,
-    strokeColor: Color
+    washColor: Color,
+    inkColor: Color
 ) {
     val dx = end.x - start.x
     val dy = end.y - start.y
@@ -823,83 +902,83 @@ private fun DrawScope.drawTaperedBeam(
     val sHalf = startThicknessPx * 0.5f
     val eHalf = endThicknessPx * 0.5f
 
-    val path = Path().apply {
-        moveTo(start.x + ux * sHalf, start.y + uy * sHalf)
-        lineTo(end.x + ux * eHalf, end.y + uy * eHalf)
-        lineTo(end.x - ux * eHalf, end.y - uy * eHalf)
-        lineTo(start.x - ux * sHalf, start.y - uy * sHalf)
+    val p1 = Offset(start.x + ux * sHalf, start.y + uy * sHalf)
+    val p2 = Offset(end.x + ux * eHalf, end.y + uy * eHalf)
+    val p3 = Offset(end.x - ux * eHalf, end.y - uy * eHalf)
+    val p4 = Offset(start.x - ux * sHalf, start.y - uy * sHalf)
+
+    val fillPath = Path().apply {
+        moveTo(p1.x, p1.y)
+        lineTo(p2.x, p2.y)
+        lineTo(p3.x, p3.y)
+        lineTo(p4.x, p4.y)
         close()
     }
-    drawPath(path = path, color = fillColor)
-    drawPath(
-        path = path,
-        color = strokeColor,
-        style = Stroke(width = 1.8.dp.toPx(), join = StrokeJoin.Round)
-    )
-    // Subtle centerline grain
+    drawPath(path = fillPath, color = washColor)
+
+    val over = 2.dp.toPx()
+    drawSketchLine(p1, p2, inkColor, 1.7.dp.toPx(), bowPx = 0.9f, overshootPx = over)
+    drawSketchLine(p2, p3, inkColor, 1.4.dp.toPx(), bowPx = 0.3f, overshootPx = over * 0.5f)
+    drawSketchLine(p3, p4, inkColor, 1.7.dp.toPx(), bowPx = -0.9f, overshootPx = over)
+    drawSketchLine(p4, p1, inkColor, 1.4.dp.toPx(), bowPx = -0.3f, overshootPx = over * 0.5f)
+
     drawLine(
-        color = strokeColor.copy(alpha = 0.25f),
+        color = inkColor.copy(alpha = 0.28f),
         start = start,
         end = end,
-        strokeWidth = 1.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
+        strokeWidth = 0.9.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
     )
 }
 
-private fun DrawScope.drawProjectileSphere(
+private fun DrawScope.drawSketchedProjectile(
     center: Offset,
     radiusPx: Float,
-    baseColor: Color
+    washColor: Color,
+    inkColor: Color
 ) {
+    drawCircle(color = washColor.copy(alpha = 0.25f), radius = radiusPx * 1.4f, center = center)
+    drawCircle(color = washColor, radius = radiusPx, center = center)
+    // Loose double pen outline + crosshatch shadow crescent
+    drawCircle(color = inkColor, radius = radiusPx, center = center, style = Stroke(width = 1.5.dp.toPx()))
     drawCircle(
-        color = baseColor.copy(alpha = 0.22f),
-        radius = radiusPx * 1.45f,
-        center = center
-    )
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(Color.White.copy(alpha = 0.9f), baseColor),
-            center = Offset(center.x - radiusPx * 0.3f, center.y - radiusPx * 0.3f),
-            radius = radiusPx * 1.3f
-        ),
-        radius = radiusPx,
-        center = center
+        color = inkColor.copy(alpha = 0.4f),
+        radius = radiusPx * 1.08f,
+        center = Offset(center.x + 0.6f, center.y + 0.6f),
+        style = Stroke(width = 0.8.dp.toPx())
     )
 }
 
-private fun DrawScope.drawCadDimensionLine(
+private fun DrawScope.drawSketchDimensionLine(
     start: Offset,
     end: Offset,
     tickPerp: Offset,
     color: Color
 ) {
-    drawLine(
-        color = color,
-        start = start,
-        end = end,
-        strokeWidth = 1.dp.toPx()
-    )
+    drawSketchLine(start, end, color, 1.1.dp.toPx(), bowPx = 0.5f)
     drawLine(
         color = color,
         start = Offset(start.x - tickPerp.x, start.y - tickPerp.y),
         end = Offset(start.x + tickPerp.x, start.y + tickPerp.y),
-        strokeWidth = 1.2.dp.toPx()
+        strokeWidth = 1.3.dp.toPx(),
+        cap = StrokeCap.Round
     )
     drawLine(
         color = color,
         start = Offset(end.x - tickPerp.x, end.y - tickPerp.y),
         end = Offset(end.x + tickPerp.x, end.y + tickPerp.y),
-        strokeWidth = 1.2.dp.toPx()
+        strokeWidth = 1.3.dp.toPx(),
+        cap = StrokeCap.Round
     )
 }
 
-private fun DrawScope.drawDimensionBadge(
+private fun DrawScope.drawSketchCalloutBadge(
     textMeasurer: TextMeasurer,
     text: String,
     center: Offset,
     style: TextStyle,
     bgColor: Color,
-    borderColor: Color = Color.Transparent,
+    borderColor: Color,
     alignLeft: Boolean
 ) {
     val result = textMeasurer.measure(text = text, style = style)
@@ -910,24 +989,22 @@ private fun DrawScope.drawDimensionBadge(
     } else {
         Offset((center.x - w / 2f).coerceIn(6f, size.width - w - 6f), (center.y - h / 2f).coerceIn(6f, size.height - h - 6f))
     }
-    if (bgColor != Color.Transparent) {
-        val rectTopLeft = Offset(topLeft.x - 5.dp.toPx(), topLeft.y - 2.dp.toPx())
-        val rectSize = Size(w + 10.dp.toPx(), h + 4.dp.toPx())
+    val rectTopLeft = Offset(topLeft.x - 5.dp.toPx(), topLeft.y - 2.dp.toPx())
+    val rectSize = Size(w + 10.dp.toPx(), h + 4.dp.toPx())
+    drawRoundRect(
+        color = bgColor,
+        topLeft = rectTopLeft,
+        size = rectSize,
+        cornerRadius = CornerRadius(4.dp.toPx())
+    )
+    if (borderColor != Color.Transparent) {
         drawRoundRect(
-            color = bgColor,
+            color = borderColor,
             topLeft = rectTopLeft,
             size = rectSize,
-            cornerRadius = CornerRadius(4.dp.toPx())
+            cornerRadius = CornerRadius(4.dp.toPx()),
+            style = Stroke(width = 1.dp.toPx())
         )
-        if (borderColor != Color.Transparent) {
-            drawRoundRect(
-                color = borderColor,
-                topLeft = rectTopLeft,
-                size = rectSize,
-                cornerRadius = CornerRadius(4.dp.toPx()),
-                style = Stroke(width = 0.8.dp.toPx())
-            )
-        }
     }
     drawText(textLayoutResult = result, topLeft = topLeft)
 }

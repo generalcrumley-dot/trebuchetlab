@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +52,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.domain.calculator.TrebuchetCalculator
 import com.example.domain.model.ParamGroup
@@ -60,6 +60,8 @@ import com.example.domain.model.TrebuchetParam
 import com.example.domain.model.TrebuchetRatioProfile
 import com.example.domain.model.TrebuchetSpec
 import com.example.ui.TrebuchetUiState
+import com.example.ui.components.SketchSectionHeader
+import com.example.ui.components.SketchSheet
 import com.example.ui.theme.JetBrainsMonoFamily
 
 @Composable
@@ -87,17 +89,13 @@ fun CalculatorScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Proportional Lock & Ratio Profile Sheet
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        1.dp,
-                        if (spec.syncProportions) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        }
-                    ),
+                SketchSheet(
+                    cornerRadius = 13.dp,
+                    borderColor = if (spec.syncProportions) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -120,7 +118,8 @@ fun CalculatorScreen(
                                     } else {
                                         MaterialTheme.colorScheme.surfaceVariant
                                     },
-                                    shape = RoundedCornerShape(10.dp)
+                                    shape = RoundedCornerShape(9.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                                 ) {
                                     Icon(
                                         imageVector = if (spec.syncProportions) Icons.Filled.Link else Icons.Filled.LinkOff,
@@ -177,20 +176,20 @@ fun CalculatorScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
+                                    .height(9.dp)
                                     .clip(RoundedCornerShape(4.dp)),
                                 horizontalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .weight(shortFraction)
-                                        .height(8.dp)
+                                        .height(9.dp)
                                         .background(MaterialTheme.colorScheme.secondary)
                                 )
                                 Box(
                                     modifier = Modifier
                                         .weight(1f - shortFraction)
-                                        .height(8.dp)
+                                        .height(9.dp)
                                         .background(MaterialTheme.colorScheme.primary)
                                 )
                             }
@@ -200,7 +199,7 @@ fun CalculatorScreen(
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outline),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -213,10 +212,11 @@ fun CalculatorScreen(
                                     val selected = spec.profile == profile
                                     Surface(
                                         color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(7.dp),
+                                        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(7.dp))
                                             .clickable { onSelectProfile(profile) }
                                             .testTag("profile_${profile.name.lowercase()}")
                                     ) {
@@ -231,7 +231,7 @@ fun CalculatorScreen(
                                             modifier = Modifier
                                                 .padding(vertical = 8.dp, horizontal = 4.dp)
                                                 .align(Alignment.CenterVertically),
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                            textAlign = TextAlign.Center
                                         )
                                     }
                                 }
@@ -246,26 +246,13 @@ fun CalculatorScreen(
                     }
                 }
 
-                // Parameter Groups with Engineering Spec Headers
+                // Parameter Groups with Sketched Section Dividers
                 ParamGroup.entries.forEach { group ->
                     val params = TrebuchetParam.entries.filter { it.group == group }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp, bottom = 2.dp)
-                    ) {
-                        Text(
-                            text = group.title.uppercase(),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    SketchSectionHeader(
+                        title = group.title.uppercase(),
+                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                    )
 
                     params.forEach { param ->
                         val ratioFormula = ratioHintFor(param, spec)
@@ -288,7 +275,8 @@ fun CalculatorScreen(
                         if (param == TrebuchetParam.RELEASE_PIN_ANGLE) {
                             FilledTonalButton(
                                 onClick = onOptimizePinAngle,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
@@ -350,17 +338,14 @@ private fun LinkedParameterCard(
         }
     }
 
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (isDriver) 1.5.dp else 1.dp,
-            color = if (isDriver) {
-                MaterialTheme.colorScheme.secondary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            }
-        ),
+    SketchSheet(
+        cornerRadius = 11.dp,
+        borderWidth = if (isDriver) 2.dp else 1.5.dp,
+        borderColor = if (isDriver) {
+            MaterialTheme.colorScheme.secondary
+        } else {
+            MaterialTheme.colorScheme.outline
+        },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("param_card_${param.name.lowercase()}")
@@ -381,7 +366,8 @@ private fun LinkedParameterCard(
                 ) {
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(7.dp)
+                        shape = RoundedCornerShape(7.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Text(
                             text = param.symbol,
@@ -406,7 +392,8 @@ private fun LinkedParameterCard(
                 if (isDriver) {
                     Surface(
                         color = MaterialTheme.colorScheme.secondary,
-                        shape = RoundedCornerShape(6.dp)
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Text(
                             text = "DRIVER",
@@ -418,7 +405,8 @@ private fun LinkedParameterCard(
                 } else if (isSynced && param != TrebuchetParam.RELEASE_PIN_ANGLE) {
                     Surface(
                         color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = RoundedCornerShape(6.dp)
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f))
                     ) {
                         Text(
                             text = "SYNCED",

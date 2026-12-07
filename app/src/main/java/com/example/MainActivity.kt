@@ -1,7 +1,9 @@
 package com.example
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Architecture
@@ -37,8 +38,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,6 +51,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -67,7 +73,10 @@ import com.example.util.BlueprintSharer
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+        )
         setContent {
             TrebuchetLabTheme {
                 TrebuchetLabApp()
@@ -99,11 +108,28 @@ fun TrebuchetLabApp(
         }
     }
 
+    val navItemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f),
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    val railItemColors = NavigationRailItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f),
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavRail = maxWidth >= 680.dp
 
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 Column {
                     TopAppBar(
@@ -129,8 +155,8 @@ fun TrebuchetLabApp(
                                 } else {
                                     MaterialTheme.colorScheme.surfaceVariant
                                 },
-                                shape = RoundedCornerShape(9.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .padding(end = 6.dp)
                                     .testTag("topbar_sync_chip")
@@ -166,8 +192,8 @@ fun TrebuchetLabApp(
                             Surface(
                                 onClick = { viewModel.toggleUnitSystem() },
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(9.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .padding(end = 2.dp)
                                     .testTag("unit_toggle_button")
@@ -186,7 +212,8 @@ fun TrebuchetLabApp(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Share,
-                                    contentDescription = "Share blueprint"
+                                    contentDescription = "Share blueprint",
+                                    tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         },
@@ -195,13 +222,19 @@ fun TrebuchetLabApp(
                             titleContentColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(
+                        thickness = 1.5.dp,
+                        color = MaterialTheme.colorScheme.outline
+                    )
                 }
             },
             bottomBar = {
                 if (!useNavRail) {
                     Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(
+                            thickness = 1.5.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
                         NavigationBar(
                             containerColor = MaterialTheme.colorScheme.surface,
                             tonalElevation = 0.dp
@@ -213,6 +246,7 @@ fun TrebuchetLabApp(
                                     onClick = { viewModel.selectTab(tab) },
                                     icon = { TabIcon(tab, selected) },
                                     label = { Text(tab.label) },
+                                    colors = navItemColors,
                                     modifier = Modifier.testTag("nav_${tab.name.lowercase()}")
                                 )
                             }
@@ -228,6 +262,7 @@ fun TrebuchetLabApp(
             ) {
                 if (useNavRail) {
                     NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.fillMaxHeight()
                     ) {
                         Spacer(Modifier.weight(1f))
@@ -238,6 +273,7 @@ fun TrebuchetLabApp(
                                 onClick = { viewModel.selectTab(tab) },
                                 icon = { TabIcon(tab, selected) },
                                 label = { Text(tab.label) },
+                                colors = railItemColors,
                                 modifier = Modifier.testTag("rail_${tab.name.lowercase()}")
                             )
                         }
@@ -245,7 +281,40 @@ fun TrebuchetLabApp(
                     }
                 }
 
-                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxSize()
+                        .drawBehind {
+                            val step = 24.dp.toPx()
+                            val minor = Color.White.copy(alpha = 0.05f)
+                            val major = Color.White.copy(alpha = 0.11f)
+                            var ix = 0
+                            var x = step
+                            while (x < size.width) {
+                                ix++
+                                drawLine(
+                                    color = if (ix % 4 == 0) major else minor,
+                                    start = Offset(x, 0f),
+                                    end = Offset(x, size.height),
+                                    strokeWidth = 1f
+                                )
+                                x += step
+                            }
+                            var iy = 0
+                            var y = step
+                            while (y < size.height) {
+                                iy++
+                                drawLine(
+                                    color = if (iy % 4 == 0) major else minor,
+                                    start = Offset(0f, y),
+                                    end = Offset(size.width, y),
+                                    strokeWidth = 1f
+                                )
+                                y += step
+                            }
+                        }
+                ) {
                     when (uiState.selectedTab) {
                         AppTab.BLUEPRINT -> BlueprintScreen(
                             uiState = uiState,

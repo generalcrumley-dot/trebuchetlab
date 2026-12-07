@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0b2a4a">
+  <title>Trebuchet Lab — Blueprint Trebuchet Calculator &amp; Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b2a4a;
+      --paper: #10375e;
+      --kraft: #164675;
+      --ink: #f4f8ff;
+      --graphite: #a8c6e6;
+      --outline: #ebf3ff;
+      --rule: #3e6fa0;
+      --prussian: #f2f7ff;
+      --prussian-wash: #1a4b7c;
+      --sepia: #7fd4ff;
+      --sepia-wash: #174572;
+      --verdigris: #b5e7ff;
+      --verdigris-wash: #174d73;
+      --sanguine: #ffb4ab;
+      --sanguine-wash: #6b2226;
+      --sketch-font: 'Architects Daughter', 'Bradley Hand', 'Chalkboard SE', cursive;
+      --body-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      --mono-font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --radius: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: var(--body-font);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .topbar {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--paper);
+      border-bottom: 1.5px solid var(--outline);
+      padding: env(safe-area-inset-top, 0px) 16px 0 16px;
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--sketch-font);
+      font-size: 1.35rem;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-family: var(--mono-font);
+      font-size: 0.72rem;
+      color: var(--graphite);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      padding: 7px 11px;
+      min-height: 36px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--sketch-font);
+      color: var(--ink);
+      background: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 2px 2px 0 rgba(235, 243, 255, 0.20);
+      transition: transform 0.08s ease;
+    }
+
+    .pill-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 rgba(235, 243, 255, 0.20);
+    }
+
+    .pill-btn.synced {
+      background: var(--verdigris-wash);
+      color: #e8f6ff;
+    }
+
+    .pill-btn.unit {
+      background: var(--sepia-wash);
+      color: #eaf4ff;
+    }
+
+    .pill-btn.share {
+      background: var(--prussian);
+      color: #08233e;
+    }
+
+    /* Navigation Tabs */
+    .tab-bar {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 0 0 10px 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 44px;
+      border: 1.5px solid var(--outline);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--graphite);
+      font-family: var(--sketch-font);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      transition: background 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--prussian);
+      color: #08233e;
+      box-shadow: 2px 2px 0 rgba(235, 243, 255, 0.24);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 16px calc(32px + env(safe-area-inset-bottom, 0px)) 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Sketch Sheet Card */
+    .sketch-sheet {
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius);
+      box-shadow: 3px 3px 0 rgba(235, 243, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .sheet-pad {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Canvas Frame */
+    .canvas-card {
+      position: relative;
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius);
+      box-shadow: 3px 3px 0 rgba(235, 243, 255, 0.20);
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 0 12px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--kraft);
+      border: 1.2px solid var(--outline);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--graphite);
+      font-family: var(--sketch-font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      min-height: 32px;
+    }
+
+    .mode-btn.active {
+      background: var(--prussian);
+      color: #08233e;
+    }
+
+    .canvas-badge {
+      font-family: var(--mono-font);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(11, 42, 74, 0.90);
+      border: 1px solid var(--outline);
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 290px;
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .canvas-wrap {
+        height: 330px;
+      }
+    }
+
+    canvas#trebCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px 10px 12px;
+      border-top: 1px dashed var(--rule);
+      font-family: var(--mono-font);
+      font-size: 0.72rem;
+      color: var(--graphite);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary, .btn-outline {
+      min-height: 46px;
+      border-radius: 9px;
+      border: 1.5px solid var(--outline);
+      font-family: var(--sketch-font);
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 2px 2px 0 rgba(235, 243, 255, 0.18);
+    }
+
+    .btn-primary {
+      flex: 1.5;
+      background: var(--sepia);
+      color: #052138;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--prussian-wash);
+      color: var(--ink);
+    }
+
+    .btn-outline {
+      flex: 1;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Custom Safari-friendly Sliders */
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono-font);
+      font-size: 0.76rem;
+      color: var(--graphite);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--kraft);
+      border: 1px solid var(--outline);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--sepia);
+      border: 2px solid var(--outline);
+      cursor: pointer;
+    }
+
+    input[type="range"].prussian::-webkit-slider-thumb {
+      background: var(--prussian);
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .telemetry-cell {
+      padding: 12px 14px;
+      border-bottom: 1.2px solid var(--rule);
+      border-right: 1.2px solid var(--rule);
+    }
+
+    .telemetry-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .telemetry-cell:nth-child(3),
+    .telemetry-cell:nth-child(4) {
+      border-bottom: none;
+    }
+
+    .tele-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--graphite);
+    }
+
+    .tele-value {
+      font-family: var(--mono-font);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .tele-sub {
+      font-size: 0.74rem;
+      color: var(--graphite);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: flex;
+      background: var(--kraft);
+      border: 1.2px solid var(--outline);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 6px;
+      text-align: center;
+      min-height: 44px;
+    }
+
+    .seg-btn.active {
+      background: var(--prussian);
+      color: #08233e;
+      border-color: var(--outline);
+    }
+
+    .seg-title {
+      font-family: var(--sketch-font);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .seg-sub {
+      font-family: var(--mono-font);
+      font-size: 0.7rem;
+      opacity: 0.86;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Mini Readouts */
+    .mini-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg);
+      border: 1.2px solid var(--rule);
+      border-radius: 9px;
+    }
+
+    .mini-cell {
+      text-align: center;
+      padding: 8px 4px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .mini-cell:last-child {
+      border-right: none;
+    }
+
+    .mini-cell small {
+      display: block;
+      font-size: 0.67rem;
+      color: var(--graphite);
+    }
+
+    .mini-cell strong {
+      font-family: var(--mono-font);
+      font-size: 0.78rem;
+      color: var(--ink);
+    }
+
+    /* Banners */
+    .banner {
+      border: 1.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      box-shadow: 2px 2px 0 rgba(235, 243, 255, 0.16);
+    }
+
+    .banner.ok {
+      background: var(--verdigris-wash);
+      border-color: var(--verdigris);
+      color: #e8f6ff;
+    }
+
+    .banner.warn {
+      background: var(--sepia-wash);
+      border-color: var(--sepia);
+      color: #eaf4ff;
+    }
+
+    .banner.crit {
+      background: var(--sanguine-wash);
+      border-color: var(--sanguine);
+      color: #ffdad6;
+    }
+
+    .banner strong {
+      display: block;
+      font-family: var(--sketch-font);
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .diamond {
+      width: 9px;
+      height: 9px;
+      border: 1.5px solid var(--prussian);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--sketch-font);
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      color: var(--prussian);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .dashed-rule {
+      flex: 1;
+      border-bottom: 1.5px dashed var(--rule);
+    }
+
+    /* Parameter Card */
+    .param-card {
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 2.5px 2.5px 0 rgba(235, 243, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .param-card.driver {
+      border: 2px solid var(--sepia);
+    }
+
+    .param-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .param-id {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sym-tag {
+      background: var(--sepia-wash);
+      border: 1px solid var(--outline);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--mono-font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #eaf4ff;
+    }
+
+    .param-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .param-hint {
+      font-size: 0.74rem;
+      color: var(--graphite);
+    }
+
+    .status-badge {
+      font-family: var(--mono-font);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--outline);
+    }
+
+    .status-badge.driver {
+      background: var(--sepia);
+      color: #052138;
+    }
+
+    .status-badge.synced {
+      background: var(--verdigris-wash);
+      color: #e8f6ff;
+    }
+
+    .param-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 9px;
+      border: 1.5px solid var(--outline);
+      background: var(--kraft);
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--outline);
+      border-radius: 9px;
+      background: #0b2a4a;
+      padding: 0 10px;
+      height: 46px;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--mono-font);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+
+    .unit-suffix {
+      font-family: var(--mono-font);
+      font-size: 0.8rem;
+      color: var(--graphite);
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Ratio split bar */
+    .split-bar {
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      border: 1px solid var(--outline);
+      background: var(--bg);
+    }
+
+    .split-short {
+      background: var(--sepia);
+      height: 100%;
+    }
+
+    .split-long {
+      background: var(--prussian);
+      height: 100%;
+    }
+
+    /* Toggle Switch */
+    .switch-btn {
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1.5px solid var(--outline);
+      background: var(--kraft);
+      position: relative;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .switch-btn.on {
+      background: var(--prussian);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      transition: transform 0.15s ease;
+    }
+
+    .switch-btn.on .switch-knob {
+      transform: translateX(22px);
+    }
+
+    /* Cut List & Build Guide */
+    .check-card {
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 2.5px 2.5px 0 rgba(235, 243, 255, 0.16);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .check-card.done {
+      opacity: 0.72;
+      background: var(--kraft);
+    }
+
+    .check-card.step-done {
+      background: rgba(23, 77, 115, 0.78);
+      border-color: var(--verdigris);
+    }
+
+    .custom-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--outline);
+      background: #0b2a4a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #07233b;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .custom-check.checked {
+      background: var(--verdigris);
+    }
+
+    .dims-chip {
+      display: inline-block;
+      margin: 5px 0;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--prussian-wash);
+      border: 1px solid rgba(181, 231, 255, 0.45);
+      font-family: var(--mono-font);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #f4f8ff;
+    }
+
+    .callout-chip {
+      background: var(--sepia-wash);
+      border: 1px solid rgba(127, 212, 255, 0.45);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-family: var(--mono-font);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #eaf4ff;
+    }
+
+    .tip-box {
+      background: rgba(22, 70, 117, 0.65);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      color: var(--graphite);
+    }
+
+    .step-num {
+      font-family: var(--mono-font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--prussian);
+      color: #08233e;
+      border: 1px solid var(--outline);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--kraft);
+      border: 1px solid var(--outline);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--verdigris);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px);
+      background: #f4f8ff;
+      color: #08233e;
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1.5px solid #08233e;
+      font-family: var(--sketch-font);
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Trebuchet Lab</h1>
+        <div class="brand-sub" id="topbarSub">24.00 in • Classic 4:1</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn synced" id="topSyncBtn">Synced</button>
+        <button type="button" class="pill-btn unit" id="unitBtn">in / lb</button>
+        <button type="button" class="pill-btn share" id="topShareBtn">Share</button>
+      </div>
+    </div>
+    <nav class="tab-bar" aria-label="Primary Views">
+      <button type="button" class="tab-btn active" data-tab="blueprint">Blueprint</button>
+      <button type="button" class="tab-btn" data-tab="calculator">Calculator</button>
+      <button type="button" class="tab-btn" data-tab="guide">Build Guide</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- BLUEPRINT TAB -->
+    <section class="panel active" id="panel-blueprint">
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="modeSketchBtn">Sketch</button>
+            <button type="button" class="mode-btn" id="modeArcBtn">Flight Arc</button>
+          </div>
+          <div class="canvas-badge" id="canvasStatusBadge">4.0:1 ARM · 100:1 CW</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="trebCanvas"></canvas>
+        </div>
+        <div class="canvas-footer">
+          <span id="canvasReadoutLeft">Arm: — | Pivot: — | Base: —</span>
+          <span id="canvasReadoutRight">Range: —</span>
+        </div>
+      </div>
+
+      <div class="sketch-sheet">
+        <div class="sheet-pad">
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="fireBtn">Fire Launch</button>
+            <button type="button" class="btn-secondary" id="cockBtn">Cock</button>
+          </div>
+          <div class="scrubber-row" id="scrubberRow">
+            <span id="scrubTime">t 0.00s</span>
+            <input type="range" class="prussian" id="scrubSlider" min="0" max="1" value="0">
+            <span id="scrubAngle">θ 48°</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sketch-sheet">
+        <div class="telemetry-grid">
+          <div class="telemetry-cell">
+            <div class="tele-label">EST. THROW RANGE</div>
+            <div class="tele-value" id="teleRange" style="color: var(--sepia);">—</div>
+            <div class="tele-sub" id="teleApex">—</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="tele-label">LAUNCH VELOCITY</div>
+            <div class="tele-value" id="teleSpeed" style="color: var(--prussian);">—</div>
+            <div class="tele-sub" id="teleRpm">—</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="tele-label">RELEASE ANGLE</div>
+            <div class="tele-value" id="teleAngle" style="color: var(--verdigris);">—</div>
+            <div class="tele-sub" id="telePin">—</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="tele-label">ENERGY TRANSFER</div>
+            <div class="tele-value" id="teleEff" style="color: var(--prussian);">—</div>
+            <div class="tele-sub" id="teleHang">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sketch-sheet">
+        <div class="sheet-pad">
+          <div>
+            <div style="font-family: var(--sketch-font); font-size: 1.05rem; font-weight: 700;">Model Scale &amp; Proportional Sync</div>
+            <div style="font-size: 0.78rem; color: var(--graphite);">Choose a scale or drag arm length — every part &amp; mass rescales automatically.</div>
+          </div>
+
+          <div class="segmented" id="presetBar">
+            <button type="button" class="seg-btn" data-preset="DESKTOP">
+              <span class="seg-title">Desktop</span>
+              <span class="seg-sub" id="presetSubDesktop">12.00 in</span>
+            </button>
+            <button type="button" class="seg-btn active" data-preset="TABLETOP">
+              <span class="seg-title">Tabletop</span>
+              <span class="seg-sub" id="presetSubTabletop">24.00 in</span>
+            </button>
+            <button type="button" class="seg-btn" data-preset="YARD_MODEL">
+              <span class="seg-title">Yard</span>
+              <span class="seg-sub" id="presetSubYard">48.00 in</span>
+            </button>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <strong style="font-size: 0.88rem;">Total Arm Length</strong>
+              <span class="sym-tag" id="quickArmLabel">24.00 in</span>
+            </div>
+            <input type="range" id="quickArmSlider" min="0.20" max="2.20" step="0.01" value="0.6096">
+          </div>
+
+          <div class="mini-strip">
+            <div class="mini-cell"><small>Pivot H</small><strong id="miniPivot">—</strong></div>
+            <div class="mini-cell"><small>Sling</small><strong id="miniSling">—</strong></div>
+            <div class="mini-cell"><small>CW Mass</small><strong id="miniCw">—</strong></div>
+            <div class="mini-cell"><small>Ammo</small><strong id="miniAmmo">—</strong></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-outline" id="gotoCalcBtn">Edit Values</button>
+            <button type="button" class="btn-secondary" id="shareBlueprintBtn">Share / Save PNG</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="diagnosticsBox"></div>
+    </section>
+
+    <!-- CALCULATOR TAB -->
+    <section class="panel" id="panel-calculator">
+      <div class="sketch-sheet">
+        <div class="sheet-pad">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div>
+              <div style="font-family: var(--sketch-font); font-size: 1.05rem; font-weight: 700;">Sync All Proportions</div>
+              <div id="syncDesc" style="font-size: 0.78rem; color: var(--graphite);">Edit any value — all lengths &amp; weights rescale together</div>
+            </div>
+            <button type="button" class="switch-btn on" id="calcSyncSwitch" aria-label="Toggle Proportion Sync">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--graphite); margin-bottom: 4px;">
+              <span>ARM LEVERAGE RATIO</span>
+              <span id="ratioSplitLabel" style="color: var(--prussian); font-family: var(--mono-font);">4.00:1</span>
+            </div>
+            <div class="split-bar">
+              <div class="split-short" id="splitShortBar" style="width: 20%;"></div>
+              <div class="split-long" id="splitLongBar" style="width: 80%;"></div>
+            </div>
+          </div>
+
+          <div class="segmented" id="profileBar">
+            <button type="button" class="seg-btn active" data-profile="CLASSIC_4_TO_1">
+              <span class="seg-title">Classic 4:1</span>
+            </button>
+            <button type="button" class="seg-btn" data-profile="SIANO_OPTIMAL">
+              <span class="seg-title">Siano 3.75:1</span>
+            </button>
+            <button type="button" class="seg-btn" data-profile="HIGH_VELOCITY">
+              <span class="seg-title">Speed 5:1</span>
+            </button>
+          </div>
+          <div id="profileSub" style="font-size: 0.78rem; color: var(--graphite);">Balanced build · easiest to tune</div>
+        </div>
+      </div>
+
+      <div id="paramGroupsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </section>
+
+    <!-- BUILD GUIDE TAB -->
+    <section class="panel" id="panel-guide">
+      <div class="sketch-sheet">
+        <div class="sheet-pad" style="background: linear-gradient(135deg, #13406d 0%, #0b2a4a 100%); border-bottom: 1.5px solid var(--outline);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="status-badge driver" id="guideProfileBadge">CLASSIC 4:1 • 4.00:1 RATIO</span>
+            <span style="font-family: var(--mono-font); font-size: 0.72rem; color: var(--graphite);">HINGED COUNTERWEIGHT EDITION</span>
+          </div>
+          <div style="font-family: var(--sketch-font); font-size: 1.3rem; font-weight: 700;">Hinged-Counterweight Field Plans</div>
+        </div>
+        <div class="mini-strip" style="border: none; border-radius: 0; grid-template-columns: repeat(3, 1fr);">
+          <div class="mini-cell"><small>ARM SPAN</small><strong id="guideArmSpan">—</strong></div>
+          <div class="mini-cell"><small>COUNTERWEIGHT</small><strong id="guideCwMass">—</strong></div>
+          <div class="mini-cell"><small>EST. RANGE</small><strong id="guideRange">—</strong></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div class="diamond"></div>
+        <h2>Lumber &amp; Hardware Cut List</h2>
+        <div class="dashed-rule"></div>
+      </div>
+      <div id="cutListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <div class="section-head">
+        <div class="diamond"></div>
+        <h2>Assembly Sequence</h2>
+        <div class="dashed-rule"></div>
+        <span id="stepsProgressText" style="font-family: var(--mono-font); font-size: 0.76rem; color: var(--verdigris); font-weight: 700;">0 / 6</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="stepsProgressFill"></div></div>
+      <div id="buildStepsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied blueprint plans!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var G = 9.80665;
+      var AIR_DENSITY = 1.225;
+      var SPHERE_CD = 0.47;
+      var PROJECTILE_DENSITY = 1500.0;
+      var REF_SHORT_ARM_M = 0.06;
+      var REF_CW_MASS_KG = 0.50;
+      var MIN_SHORT_ARM_M = 0.025;
+      var MAX_SHORT_ARM_M = 1.00;
+
+      var PROFILES = {
+        CLASSIC_4_TO_1: {
+          key: 'CLASSIC_4_TO_1',
+          displayName: 'Classic 4:1',
+          subtitle: 'Balanced build · easiest to tune',
+          longToShort: 4.0,
+          pivotHeightRatio: 3.35,
+          slingToLongRatio: 0.90,
+          cwToProjectileRatio: 100.0,
+          hangerToShortRatio: 1.25,
+          baseLengthToShortRatio: 5.50,
+          baseWidthToShortRatio: 2.20
+        },
+        SIANO_OPTIMAL: {
+          key: 'SIANO_OPTIMAL',
+          displayName: 'Siano 3.75:1',
+          subtitle: 'Max energy transfer efficiency',
+          longToShort: 3.75,
+          pivotHeightRatio: 3.20,
+          slingToLongRatio: 0.92,
+          cwToProjectileRatio: 100.0,
+          hangerToShortRatio: 1.20,
+          baseLengthToShortRatio: 5.25,
+          baseWidthToShortRatio: 2.10
+        },
+        HIGH_VELOCITY: {
+          key: 'HIGH_VELOCITY',
+          displayName: 'Speed 5:1',
+          subtitle: 'Longer whip for lighter ammo',
+          longToShort: 5.0,
+          pivotHeightRatio: 4.10,
+          slingToLongRatio: 0.88,
+          cwToProjectileRatio: 133.0,
+          hangerToShortRatio: 1.35,
+          baseLengthToShortRatio: 6.40,
+          baseWidthToShortRatio: 2.40
+        }
+      };
+
+      var PRESETS = {
+        DESKTOP: 0.3048,
+        TABLETOP: 0.6096,
+        YARD_MODEL: 1.2192
+      };
+
+      var PARAM_GROUPS = [
+        { key: 'PERFORMANCE', title: 'Target Performance' },
+        { key: 'ARM', title: 'Throwing Arm' },
+        { key: 'FRAME', title: 'A-Frame & Base' },
+        { key: 'SLING', title: 'Sling & Release' },
+        { key: 'MASS', title: 'Masses' }
+      ];
+
+      var PARAMS = [
+        { key: 'TARGET_RANGE', label: 'Target Throw Range', sym: 'R', group: 'PERFORMANCE' },
+        { key: 'TOTAL_ARM', label: 'Total Throwing Arm', sym: 'L_arm', group: 'ARM' },
+        { key: 'SHORT_ARM', label: 'Short Arm (CW Side)', sym: 'L1', group: 'ARM' },
+        { key: 'LONG_ARM', label: 'Long Arm (Sling Side)', sym: 'L2', group: 'ARM' },
+        { key: 'PIVOT_HEIGHT', label: 'Axle Pivot Height', sym: 'H', group: 'FRAME' },
+        { key: 'COUNTERWEIGHT_HANGER', label: 'CW Hanger Drop', sym: 'L_cw', group: 'FRAME' },
+        { key: 'BASE_LENGTH', label: 'Base Frame Length', sym: 'B_L', group: 'FRAME' },
+        { key: 'BASE_WIDTH', label: 'Base Frame Width', sym: 'B_W', group: 'FRAME' },
+        { key: 'SLING_LENGTH', label: 'Sling Cord Length', sym: 'L_s', group: 'SLING' },
+        { key: 'RELEASE_PIN_ANGLE', label: 'Release Pin Angle', sym: 'phi', group: 'SLING' },
+        { key: 'COUNTERWEIGHT_MASS', label: 'Counterweight Mass', sym: 'M_cw', group: 'MASS' },
+        { key: 'PROJECTILE_MASS', label: 'Projectile Mass', sym: 'm_p', group: 'MASS' }
+      ];
+
+      function clamp(v, lo, hi) {
+        return Math.min(hi, Math.max(lo, v));
+      }
+
+      function derivedMetrics(spec) {
+        var totalArmM = spec.shortArmM + spec.longArmM;
+        var beamThicknessM = Math.max(totalArmM * 0.032, 0.009);
+        var beamDepthM = Math.max(totalArmM * 0.055, 0.015);
+        var axleDiameterM = Math.max(totalArmM * 0.015, 0.005);
+        var armMassKg = Math.max(600.0 * totalArmM * beamThicknessM * beamDepthM, 0.015);
+        var cwGroundClearanceM = spec.pivotHeightM - spec.shortArmM - spec.cwHangerM - spec.shortArmM * 0.35;
+        var splay = spec.baseLengthM * 0.16;
+        var uprightLengthM = Math.hypot(spec.pivotHeightM, splay);
+        return {
+          totalArmM: totalArmM,
+          armRatio: spec.shortArmM > 0 ? spec.longArmM / spec.shortArmM : 0,
+          massRatio: spec.projectileMassKg > 0 ? spec.cwMassKg / spec.projectileMassKg : 0,
+          beamThicknessM: beamThicknessM,
+          beamDepthM: beamDepthM,
+          axleDiameterM: axleDiameterM,
+          armMassKg: armMassKg,
+          cwGroundClearanceM: cwGroundClearanceM,
+          uprightLengthM: uprightLengthM
+        };
+      }
+
+      function buildScaledSpec(shortArmM, profileKey, releasePinAngleDeg, syncProportions) {
+        var p = PROFILES[profileKey] || PROFILES.CLASSIC_4_TO_1;
+        var u = clamp(shortArmM, MIN_SHORT_ARM_M, MAX_SHORT_ARM_M);
+        var scaleCube = Math.pow(u / REF_SHORT_ARM_M, 3.0);
+        var cwMass = clamp(REF_CW_MASS_KG * scaleCube, 0.05, 500.0);
+        var projMass = clamp(cwMass / p.cwToProjectileRatio, 0.0005, 15.0);
+        var longArm = u * p.longToShort;
+        return {
+          shortArmM: u,
+          longArmM: longArm,
+          pivotHeightM: u * p.pivotHeightRatio,
+          slingLengthM: longArm * p.slingToLongRatio,
+          cwHangerM: u * p.hangerToShortRatio,
+          baseLengthM: u * p.baseLengthToShortRatio,
+          baseWidthM: u * p.baseWidthToShortRatio,
+          cwMassKg: cwMass,
+          projectileMassKg: projMass,
+          releasePinAngleDeg: clamp(releasePinAngleDeg || 36.0, 15.0, 65.0),
+          profileKey: p.key,
+          syncProportions: syncProportions !== false
+        };
+      }
+
+      function formatLength(m, unit) {
+        return unit === 'METRIC' ? (m * 100.0).toFixed(1) + ' cm' : (m * 39.3700787).toFixed(2) + ' in';
+      }
+
+      function formatSmallLength(m, unit) {
+        return unit === 'METRIC' ? (m * 1000.0).toFixed(0) + ' mm' : (m * 39.3700787).toFixed(2) + ' in';
+      }
+
+      function formatMass(kg, unit) {
+        if (unit === 'METRIC') {
+          return kg < 1.0 ? (kg * 1000.0).toFixed(0) + ' g' : kg.toFixed(2) + ' kg';
+        }
+        var lb = kg * 2.20462262;
+        return lb < 1.0 ? (lb * 16.0).toFixed(1) + ' oz' : lb.toFixed(2) + ' lb';
+      }
+
+      function formatRange(m, unit) {
+        return unit === 'METRIC' ? m.toFixed(1) + ' m' : (m * 3.2808399).toFixed(1) + ' ft';
+      }
+
+      function formatSpeed(mps, unit) {
+        return unit === 'METRIC' ? mps.toFixed(1) + ' m/s' : (mps * 3.2808399).toFixed(1) + ' ft/s';
+      }
+
+      function solve3x3(a00, a01, a02, a10, a11, a12, a20, a21, a22, b0, b1, b2) {
+        var m = [
+          [a00, a01, a02, b0],
+          [a10, a11, a12, b1],
+          [a20, a21, a22, b2]
+        ];
+        for (var col = 0; col < 3; col++) {
+          var pivot = col;
+          for (var row = col + 1; row < 3; row++) {
+            if (Math.abs(m[row][col]) > Math.abs(m[pivot][col])) pivot = row;
+          }
+          var tmp = m[col];
+          m[col] = m[pivot];
+          m[pivot] = tmp;
+          var div = Math.abs(m[col][col]) < 1e-12 ? 1e-12 : m[col][col];
+          for (var r2 = col + 1; r2 < 3; r2++) {
+            var factor = m[r2][col] / div;
+            for (var k = col; k < 4; k++) m[r2][k] -= factor * m[col][k];
+          }
+        }
+        var x2 = m[2][3] / (Math.abs(m[2][2]) < 1e-12 ? 1e-12 : m[2][2]);
+        var x1 = (m[1][3] - m[1][2] * x2) / (Math.abs(m[1][1]) < 1e-12 ? 1e-12 : m[1][1]);
+        var x0 = (m[0][3] - m[0][1] * x1 - m[0][2] * x2) / (Math.abs(m[0][0]) < 1e-12 ? 1e-12 : m[0][0]);
+        return [x0, x1, x2];
+      }
+
+      function evaluateDiagnostics(spec, unit) {
+        var d = derivedMetrics(spec);
+        var warnings = [];
+        if (d.cwGroundClearanceM <= 0.0) {
+          warnings.push({
+            title: 'Counterweight Hits Ground',
+            detail: 'Pivot height (' + formatLength(spec.pivotHeightM, unit) + ') is too low for short arm + hanger. Raise pivot or shorten hanger.',
+            isCritical: true
+          });
+        }
+        if (d.armRatio < 2.2) {
+          warnings.push({
+            title: 'Arm Ratio Very Short',
+            detail: 'Long:Short ratio is ' + d.armRatio.toFixed(1) + ':1. Classic model trebuchets perform best near 3.75:1–4.5:1.',
+            isCritical: false
+          });
+        } else if (d.armRatio > 6.5) {
+          warnings.push({
+            title: 'Arm Ratio Too High',
+            detail: 'Long:Short ratio exceeds 6.5:1, increasing arm flex and reducing mechanical advantage.',
+            isCritical: false
+          });
+        }
+        if (d.massRatio < 45.0) {
+          warnings.push({
+            title: 'Low Counterweight Ratio',
+            detail: 'CW:Projectile ratio is ' + Math.round(d.massRatio) + ':1. Aim for 80:1–120:1 for crisp sling whip.',
+            isCritical: false
+          });
+        } else if (d.massRatio > 220.0) {
+          warnings.push({
+            title: 'Very High Mass Ratio',
+            detail: 'CW:Projectile ratio exceeds 220:1 — reinforce axle and throwing arm against shock load.',
+            isCritical: false
+          });
+        }
+        if (spec.slingLengthM < spec.longArmM * 0.55 || spec.slingLengthM > spec.longArmM * 1.15) {
+          warnings.push({
+            title: 'Sling Length Off-Ratio',
+            detail: 'Ideal sling length is 85%–95% of the long arm length.',
+            isCritical: false
+          });
+        }
+        return warnings;
+      }
+
+      function simulateTrebuchet(spec, computeOptimalPin, unit) {
+        var warnings = evaluateDiagnostics(spec, unit);
+        var d = derivedMetrics(spec);
+        var l1 = spec.shortArmM;
+        var l2 = spec.longArmM;
+        var h = spec.pivotHeightM;
+        var ls = spec.slingLengthM;
+        var lcw = spec.cwHangerM;
+        var mcw = spec.cwMassKg;
+        var mp = spec.projectileMassKg;
+        var mArm = d.armMassKg;
+
+        var minTorque = mp * l2 + mArm * ((l2 - l1) / 2.0);
+        if (mcw * l1 <= minTorque * 1.05) {
+          warnings.push({
+            title: 'Counterweight Too Light to Fire',
+            detail: 'Increase counterweight above ' + formatMass((minTorque * 1.2) / l1, unit) + ' or shorten long arm.',
+            isCritical: true
+          });
+          return {
+            status: 'INSUFFICIENT_COUNTERWEIGHT',
+            rangeM: 0, maxHeightM: 0, launchSpeedMps: 0, launchAngleDeg: 0,
+            efficiencyPercent: 0, flightTimeSec: 0, releaseTimeSec: 0, peakArmRpm: 0,
+            trajectoryPoints: [], frames: [], warnings: warnings,
+            optimalPinAngleDeg: spec.releasePinAngleDeg
+          };
+        }
+
+        var yTrough = Math.max(h * 0.06, 0.01);
+        var maxCos = clamp((h - yTrough - 0.02 * l2) / l2, -0.95, 0.95);
+        var minTheta = Math.acos(maxCos);
+        var theta0 = clamp(Math.max(48.0 * Math.PI / 180.0, minTheta), 30 * Math.PI / 180, 80 * Math.PI / 180);
+
+        var yTip0 = h - l2 * Math.cos(theta0);
+        var cosA0 = clamp((yTip0 - yTrough) / ls, -0.99, 0.99);
+        var alpha0 = -Math.acos(cosA0);
+
+        var rCm = (l2 - l1) / 2.0;
+        var iArm = (1.0 / 3.0) * mArm * ((Math.pow(l1, 3) + Math.pow(l2, 3)) / Math.max(l1 + l2, 1e-6));
+        var iCw = (1.0 / 12.0) * mcw * Math.pow(0.4 * lcw, 2);
+
+        var theta = theta0, psi = 0.0, alpha = alpha0;
+        var thetaDot = 0.0, psiDot = 0.0, alphaDot = 0.0;
+        var dt = 0.0012;
+        var t = 0.0;
+        var inTrough = (yTip0 - yTrough) < ls;
+
+        var frames = [];
+        var sampleInt = 0.014;
+        var nextFrameT = 0.0;
+        var peakThetaDot = 0.0;
+        var releaseThreshold = (Math.PI / 2.0) - (spec.releasePinAngleDeg * Math.PI / 180.0);
+
+        var released = false, releaseTime = 0, launchX = 0, launchY = 0, launchVx = 0, launchVy = 0;
+        var initialCwY = h + l1 * Math.cos(theta0) - lcw;
+        var lowestCwY = h - l1 - lcw;
+        var potE = mcw * G * Math.max(initialCwY - lowestCwY, 0.01);
+
+        function rec(isRel, px, py, isTr) {
+          frames.push({ timeSec: t, thetaRad: theta, psiRad: psi, alphaRad: alpha, projectileX: px, projectileY: py, isReleased: isRel, isInTrough: isTr });
+        }
+
+        rec(false, -l2 * Math.sin(theta) - ls * Math.sin(alpha), Math.max(h - l2 * Math.cos(theta) - ls * Math.cos(alpha), yTrough), inTrough);
+        nextFrameT += sampleInt;
+
+        function derivFree(s) {
+          var th = s[0], ps = s[1], al = s[2], thD = s[3], psD = s[4], alD = s[5];
+          var m11 = iArm + mcw * l1 * l1 + mp * l2 * l2;
+          var m12 = mcw * l1 * lcw * Math.cos(th + ps);
+          var m13 = mp * l2 * ls * Math.cos(th - al);
+          var m22 = mcw * lcw * lcw + iCw;
+          var m33 = mp * ls * ls;
+          var friction = 0.02 * thD * (m11 * 0.05);
+          var f1 = mcw * l1 * lcw * Math.sin(th + ps) * psD * psD - mp * l2 * ls * Math.sin(th - al) * alD * alD + G * (mcw * l1 - mp * l2 - mArm * rCm) * Math.sin(th) - friction;
+          var f2 = mcw * l1 * lcw * Math.sin(th + ps) * thD * thD - mcw * G * lcw * Math.sin(ps);
+          var f3 = mp * l2 * ls * Math.sin(th - al) * thD * thD - mp * G * ls * Math.sin(al);
+          var acc = solve3x3(m11, m12, m13, m12, m22, 0.0, m13, 0.0, m33, f1, f2, f3);
+          return [thD, psD, alD, acc[0], acc[1], acc[2]];
+        }
+
+        function xpAt(ang) {
+          var yt = h - l2 * Math.cos(ang);
+          var ca = clamp((yt - yTrough) / ls, -0.995, 0.995);
+          var sa = Math.sqrt(Math.max(1.0 - ca * ca, 1e-6));
+          return -l2 * Math.sin(ang) + ls * sa;
+        }
+
+        function derivTrough(th, ps, thD, psD) {
+          var yt = h - l2 * Math.cos(th);
+          var cAl = clamp((yt - yTrough) / ls, -0.995, 0.995);
+          var sAl = Math.sqrt(Math.max(1.0 - cAl * cAl, 1e-6));
+          var dcDth = (l2 * Math.sin(th)) / ls;
+          var dsDth = -(cAl / sAl) * dcDth;
+          var dxpDth = -l2 * Math.cos(th) + ls * dsDth;
+          var eps = 1e-4;
+          var d2xp = (xpAt(th + eps) - 2.0 * xpAt(th) + xpAt(th - eps)) / (eps * eps);
+          var m11 = iArm + mcw * l1 * l1 + mp * dxpDth * dxpDth;
+          var m12 = mcw * l1 * lcw * Math.cos(th + ps);
+          var m22 = mcw * lcw * lcw + iCw;
+          var f1 = mcw * l1 * lcw * Math.sin(th + ps) * psD * psD - mp * dxpDth * d2xp * thD * thD + G * (mcw * l1 - mArm * rCm) * Math.sin(th);
+          var f2 = mcw * l1 * lcw * Math.sin(th + ps) * thD * thD - mcw * G * lcw * Math.sin(ps);
+          var det = Math.max(m11 * m22 - m12 * m12, 1e-12);
+          return [(f1 * m22 - f2 * m12) / det, (m11 * f2 - m12 * f1) / det];
+        }
+
+        while (t < 3.0 && !released) {
+          if (inTrough) {
+            var yTip = h - l2 * Math.cos(theta);
+            var cAl = clamp((yTip - yTrough) / ls, -0.995, 0.995);
+            var curAl = -Math.acos(cAl);
+            var sAl = Math.sin(curAl);
+            var dAlDth = Math.abs(sAl) > 1e-3 ? -(l2 * Math.sin(theta)) / (ls * sAl) : 0.0;
+            var curAlDot = dAlDth * thetaDot;
+            var freeProbe = derivFree([theta, psi, curAl, thetaDot, psiDot, curAlDot]);
+            var yDD = l2 * (Math.cos(theta) * thetaDot * thetaDot + Math.sin(theta) * freeProbe[3]) + ls * (Math.cos(curAl) * curAlDot * curAlDot + Math.sin(curAl) * freeProbe[5]);
+            if ((yDD > 0.05 && thetaDot > 0.25) || (yTip - yTrough) >= ls * 0.995) {
+              inTrough = false;
+              alpha = curAl;
+              alphaDot = curAlDot;
+            } else {
+              var k1 = derivTrough(theta, psi, thetaDot, psiDot);
+              var k2 = derivTrough(theta + 0.5 * dt * thetaDot, psi + 0.5 * dt * psiDot, thetaDot + 0.5 * dt * k1[0], psiDot + 0.5 * dt * k1[1]);
+              var k3 = derivTrough(theta + 0.5 * dt * (thetaDot + 0.5 * dt * k1[0]), psi + 0.5 * dt * (psiDot + 0.5 * dt * k1[1]), thetaDot + 0.5 * dt * k2[0], psiDot + 0.5 * dt * k2[1]);
+              var k4 = derivTrough(theta + dt * (thetaDot + 0.5 * dt * k2[0]), psi + dt * (psiDot + 0.5 * dt * k2[1]), thetaDot + dt * k3[0], psiDot + dt * k3[1]);
+              theta += (dt / 6.0) * (thetaDot + 2 * (thetaDot + 0.5 * dt * k1[0]) + 2 * (thetaDot + 0.5 * dt * k2[0]) + (thetaDot + dt * k3[0]));
+              psi += (dt / 6.0) * (psiDot + 2 * (psiDot + 0.5 * dt * k1[1]) + 2 * (psiDot + 0.5 * dt * k2[1]) + (psiDot + dt * k3[1]));
+              thetaDot += (dt / 6.0) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+              psiDot += (dt / 6.0) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+              var nYTip = h - l2 * Math.cos(theta);
+              var nCAl = clamp((nYTip - yTrough) / ls, -0.995, 0.995);
+              alpha = -Math.acos(nCAl);
+              alphaDot = Math.abs(Math.sin(alpha)) > 1e-3 ? -(l2 * Math.sin(theta)) / (ls * Math.sin(alpha)) * thetaDot : 0.0;
+            }
+          }
+          if (!inTrough) {
+            var s0 = [theta, psi, alpha, thetaDot, psiDot, alphaDot];
+            var fk1 = derivFree(s0);
+            var fk2 = derivFree([s0[0] + 0.5 * dt * fk1[0], s0[1] + 0.5 * dt * fk1[1], s0[2] + 0.5 * dt * fk1[2], s0[3] + 0.5 * dt * fk1[3], s0[4] + 0.5 * dt * fk1[4], s0[5] + 0.5 * dt * fk1[5]]);
+            var fk3 = derivFree([s0[0] + 0.5 * dt * fk2[0], s0[1] + 0.5 * dt * fk2[1], s0[2] + 0.5 * dt * fk2[2], s0[3] + 0.5 * dt * fk2[3], s0[4] + 0.5 * dt * fk2[4], s0[5] + 0.5 * dt * fk2[5]]);
+            var fk4 = derivFree([s0[0] + dt * fk3[0], s0[1] + dt * fk3[1], s0[2] + dt * fk3[2], s0[3] + dt * fk3[3], s0[4] + dt * fk3[4], s0[5] + dt * fk3[5]]);
+            theta += (dt / 6.0) * (fk1[0] + 2 * fk2[0] + 2 * fk3[0] + fk4[0]);
+            psi += (dt / 6.0) * (fk1[1] + 2 * fk2[1] + 2 * fk3[1] + fk4[1]);
+            alpha += (dt / 6.0) * (fk1[2] + 2 * fk2[2] + 2 * fk3[2] + fk4[2]);
+            thetaDot += (dt / 6.0) * (fk1[3] + 2 * fk2[3] + 2 * fk3[3] + fk4[3]);
+            psiDot += (dt / 6.0) * (fk1[4] + 2 * fk2[4] + 2 * fk3[4] + fk4[4]);
+            alphaDot += (dt / 6.0) * (fk1[5] + 2 * fk2[5] + 2 * fk3[5] + fk4[5]);
+          }
+          t += dt;
+          if (thetaDot > peakThetaDot) peakThetaDot = thetaDot;
+          var px = -l2 * Math.sin(theta) - ls * Math.sin(alpha);
+          var py = inTrough ? yTrough : h - l2 * Math.cos(theta) - ls * Math.cos(alpha);
+          var vx = -l2 * Math.cos(theta) * thetaDot - ls * Math.cos(alpha) * alphaDot;
+          var vy = l2 * Math.sin(theta) * thetaDot + ls * Math.sin(alpha) * alphaDot;
+          if (!inTrough && theta > 135 * Math.PI / 180 && alpha > 75 * Math.PI / 180 && vx > 0 && vy > 0) {
+            if ((theta - alpha) <= releaseThreshold) {
+              released = true;
+              releaseTime = t;
+              launchX = px; launchY = py; launchVx = vx; launchVy = vy;
+            }
+          }
+          if (theta > 285 * Math.PI / 180) break;
+          if (t >= nextFrameT || released) {
+            rec(released, px, py, inTrough);
+            nextFrameT += sampleInt;
+          }
+        }
+
+        if (!released) {
+          warnings.push({
+            title: 'Sling Did Not Release Forward',
+            detail: 'Adjust Release Pin Angle or shorten sling so pouch whips over the top.',
+            isCritical: true
+          });
+          return {
+            status: 'NO_RELEASE',
+            rangeM: 0, maxHeightM: 0, launchSpeedMps: 0, launchAngleDeg: 0,
+            efficiencyPercent: 0, flightTimeSec: 0, releaseTimeSec: 0,
+            peakArmRpm: peakThetaDot * 60 / (2 * Math.PI),
+            trajectoryPoints: [], frames: frames, warnings: warnings,
+            optimalPinAngleDeg: spec.releasePinAngleDeg
+          };
+        }
+
+        var radius = Math.pow((3 * mp) / (4 * Math.PI * PROJECTILE_DENSITY), 1 / 3);
+        var area = Math.PI * radius * radius;
+        var dragFactor = 0.5 * AIR_DENSITY * SPHERE_CD * area / mp;
+
+        var fx = launchX, fy = launchY, fvx = launchVx, fvy = launchVy;
+        var maxFlightY = launchY, flightT = 0, flightDt = 0.005;
+        var traj = [[fx, fy]];
+        var nextTrajDist = 0, nextFlightT = t + sampleInt;
+        var armFollowTheta = theta, armFollowVel = thetaDot * 0.65;
+
+        while (fy > 0 && flightT < 20.0) {
+          var spd = Math.hypot(fvx, fvy);
+          var ax = -dragFactor * spd * fvx;
+          var ay = -G - dragFactor * spd * fvy;
+          var prevFx = fx, prevFy = fy;
+          fx += fvx * flightDt + 0.5 * ax * flightDt * flightDt;
+          fy += fvy * flightDt + 0.5 * ay * flightDt * flightDt;
+          fvx += ax * flightDt;
+          fvy += ay * flightDt;
+          flightT += flightDt;
+          if (fy > maxFlightY) maxFlightY = fy;
+          if (fy <= 0 && prevFy > 0) {
+            var frac = prevFy / (prevFy - fy);
+            fx = prevFx + frac * (fx - prevFx);
+            fy = 0;
+            traj.push([fx, 0]);
+            armFollowVel *= 0.96;
+            armFollowTheta += armFollowVel * flightDt;
+            frames.push({ timeSec: releaseTime + flightT, thetaRad: armFollowTheta, psiRad: psi * 0.9, alphaRad: alpha, projectileX: fx, projectileY: 0, isReleased: true, isInTrough: false });
+            break;
+          }
+          if (fx - nextTrajDist >= Math.max(launchVx * 0.03, 0.08)) {
+            traj.push([fx, fy]);
+            nextTrajDist = fx;
+          }
+          var totalT = releaseTime + flightT;
+          if (totalT >= nextFlightT) {
+            armFollowVel *= 0.94;
+            armFollowTheta = Math.min(armFollowTheta + armFollowVel * sampleInt, 260 * Math.PI / 180);
+            frames.push({ timeSec: totalT, thetaRad: armFollowTheta, psiRad: psi * 0.92, alphaRad: alpha, projectileX: fx, projectileY: fy, isReleased: true, isInTrough: false });
+            nextFlightT += sampleInt;
+          }
+        }
+
+        var launchSpeed = Math.hypot(launchVx, launchVy);
+        var launchAngleDeg = Math.atan2(launchVy, launchVx) * 180 / Math.PI;
+        var ke = 0.5 * mp * launchSpeed * launchSpeed;
+        var eff = clamp((ke / potE) * 100.0, 0, 99);
+        var optPin = spec.releasePinAngleDeg;
+        if (computeOptimalPin) {
+          var bestR = -1;
+          for (var ang = 22; ang <= 56; ang += 2) {
+            var testSpec = Object.assign({}, spec, { releasePinAngleDeg: ang });
+            var res = simulateTrebuchet(testSpec, false, unit);
+            if (res.status === 'SUCCESS' && res.rangeM > bestR) {
+              bestR = res.rangeM;
+              optPin = ang;
+            }
+          }
+        }
+
+        var hasCrit = warnings.some(function (w) { return w.isCritical; });
+        return {
+          status: hasCrit ? 'GEOMETRY_COLLISION' : 'SUCCESS',
+          rangeM: Math.max(fx, 0),
+          maxHeightM: maxFlightY,
+          launchSpeedMps: launchSpeed,
+          launchAngleDeg: launchAngleDeg,
+          efficiencyPercent: eff,
+          flightTimeSec: flightT,
+          releaseTimeSec: releaseTime,
+          peakArmRpm: peakThetaDot * 60 / (2 * Math.PI),
+          trajectoryPoints: traj,
+          frames: frames,
+          warnings: warnings,
+          optimalPinAngleDeg: optPin
+        };
+      }
+
+      function solveTargetRange(targetRangeM, spec) {
+        var lo = MIN_SHORT_ARM_M, hi = MAX_SHORT_ARM_M;
+        var best = buildScaledSpec(0.12, spec.profileKey, spec.releasePinAngleDeg, spec.syncProportions);
+        for (var i = 0; i < 20; i++) {
+          var mid = 0.5 * (lo + hi);
+          var cand = buildScaledSpec(mid, spec.profileKey, spec.releasePinAngleDeg, spec.syncProportions);
+          var res = simulateTrebuchet(cand, false, state.unit);
+          best = cand;
+          if (res.rangeM < targetRangeM) lo = mid; else hi = mid;
+        }
+        return best;
+      }
+
+      // App State
+      var state = {
+        unit: 'IMPERIAL',
+        tab: 'blueprint',
+        canvasMode: 'SKETCH',
+        spec: buildScaledSpec(PRESETS.TABLETOP / (1 + PROFILES.CLASSIC_4_TO_1.longToShort), 'CLASSIC_4_TO_1', 36.0, true),
+        sim: null,
+        frameIndex: 0,
+        playing: false,
+        rafId: null,
+        lastDriver: 'TOTAL_ARM',
+        checkedCuts: JSON.parse(localStorage.getItem('treb_cuts') || '{}'),
+        checkedSteps: JSON.parse(localStorage.getItem('treb_steps') || '{}')
+      };
+
+      function paramToDisplay(key, spec, sim) {
+        var u = state.unit;
+        if (key === 'RELEASE_PIN_ANGLE') return spec.releasePinAngleDeg;
+        if (key === 'TARGET_RANGE') return u === 'METRIC' ? sim.rangeM : sim.rangeM * 3.2808399;
+        if (key === 'COUNTERWEIGHT_MASS') return u === 'METRIC' ? spec.cwMassKg : spec.cwMassKg * 2.20462262;
+        if (key === 'PROJECTILE_MASS') return u === 'METRIC' ? spec.projectileMassKg * 1000.0 : spec.projectileMassKg * 35.2739619;
+        var valM = {
+          TOTAL_ARM: spec.shortArmM + spec.longArmM,
+          SHORT_ARM: spec.shortArmM,
+          LONG_ARM: spec.longArmM,
+          PIVOT_HEIGHT: spec.pivotHeightM,
+          SLING_LENGTH: spec.slingLengthM,
+          COUNTERWEIGHT_HANGER: spec.cwHangerM,
+          BASE_LENGTH: spec.baseLengthM,
+          BASE_WIDTH: spec.baseWidthM
+        }[key];
+        return u === 'METRIC' ? valM * 100.0 : valM * 39.3700787;
+      }
+
+      function paramUnitSuffix(key) {
+        var u = state.unit;
+        if (key === 'RELEASE_PIN_ANGLE') return '°';
+        if (key === 'TARGET_RANGE') return u === 'METRIC' ? 'm' : 'ft';
+        if (key === 'COUNTERWEIGHT_MASS') return u === 'METRIC' ? 'kg' : 'lb';
+        if (key === 'PROJECTILE_MASS') return u === 'METRIC' ? 'g' : 'oz';
+        return u === 'METRIC' ? 'cm' : 'in';
+      }
+
+      function displayToSi(key, val) {
+        var u = state.unit;
+        if (key === 'RELEASE_PIN_ANGLE') return val;
+        if (key === 'TARGET_RANGE') return u === 'METRIC' ? val : val / 3.2808399;
+        if (key === 'COUNTERWEIGHT_MASS') return u === 'METRIC' ? val : val / 2.20462262;
+        if (key === 'PROJECTILE_MASS') return u === 'METRIC' ? val / 1000.0 : val / 35.2739619;
+        return u === 'METRIC' ? val / 100.0 : val / 39.3700787;
+      }
+
+      function updateParam(key, siVal) {
+        var safe = Math.max(siVal, 1e-4);
+        var p = PROFILES[state.spec.profileKey];
+        state.lastDriver = key;
+
+        if (!state.spec.syncProportions && key !== 'TARGET_RANGE' && key !== 'TOTAL_ARM') {
+          var copy = Object.assign({}, state.spec);
+          if (key === 'SHORT_ARM') copy.shortArmM = clamp(safe, 0.02, 2.0);
+          else if (key === 'LONG_ARM') copy.longArmM = clamp(safe, 0.05, 6.0);
+          else if (key === 'PIVOT_HEIGHT') copy.pivotHeightM = clamp(safe, 0.05, 5.0);
+          else if (key === 'SLING_LENGTH') copy.slingLengthM = clamp(safe, 0.03, 5.0);
+          else if (key === 'COUNTERWEIGHT_HANGER') copy.cwHangerM = clamp(safe, 0.02, 2.0);
+          else if (key === 'BASE_LENGTH') copy.baseLengthM = clamp(safe, 0.10, 8.0);
+          else if (key === 'BASE_WIDTH') copy.baseWidthM = clamp(safe, 0.05, 4.0);
+          else if (key === 'COUNTERWEIGHT_MASS') copy.cwMassKg = clamp(safe, 0.02, 500.0);
+          else if (key === 'PROJECTILE_MASS') copy.projectileMassKg = clamp(safe, 0.0005, 20.0);
+          else if (key === 'RELEASE_PIN_ANGLE') copy.releasePinAngleDeg = clamp(safe, 15.0, 65.0);
+          state.spec = copy;
+          recompute();
+          return;
+        }
+
+        if (key === 'RELEASE_PIN_ANGLE') {
+          state.spec.releasePinAngleDeg = clamp(safe, 15.0, 65.0);
+          recompute();
+          return;
+        }
+
+        if (key === 'TARGET_RANGE') {
+          state.spec = solveTargetRange(clamp(safe, 1.0, 120.0), state.spec);
+          recompute();
+          return;
+        }
+
+        var newU = state.spec.shortArmM;
+        if (key === 'SHORT_ARM') newU = safe;
+        else if (key === 'LONG_ARM') newU = safe / p.longToShort;
+        else if (key === 'TOTAL_ARM') newU = safe / (1.0 + p.longToShort);
+        else if (key === 'PIVOT_HEIGHT') newU = safe / p.pivotHeightRatio;
+        else if (key === 'SLING_LENGTH') newU = safe / (p.longToShort * p.slingToLongRatio);
+        else if (key === 'COUNTERWEIGHT_HANGER') newU = safe / p.hangerToShortRatio;
+        else if (key === 'BASE_LENGTH') newU = safe / p.baseLengthToShortRatio;
+        else if (key === 'BASE_WIDTH') newU = safe / p.baseWidthToShortRatio;
+        else if (key === 'COUNTERWEIGHT_MASS') newU = REF_SHORT_ARM_M * Math.pow(safe / REF_CW_MASS_KG, 1 / 3);
+        else if (key === 'PROJECTILE_MASS') newU = REF_SHORT_ARM_M * Math.pow((safe * p.cwToProjectileRatio) / REF_CW_MASS_KG, 1 / 3);
+
+        state.spec = buildScaledSpec(newU, state.spec.profileKey, state.spec.releasePinAngleDeg, state.spec.syncProportions);
+        recompute();
+      }
+
+      function generateCutList(spec) {
+        var d = derivedMetrics(spec);
+        var frameStock = Math.max(d.beamThicknessM * 1.15, 0.012);
+        var uprightW = Math.max(d.beamDepthM * 0.95, 0.018);
+        return [
+          { part: 'Throwing Arm Beam', qty: 1, len: d.totalArmM, w: d.beamDepthM, th: d.beamThicknessM, note: 'Straight hardwood beam. Drill axle hole at ' + formatLength(spec.shortArmM, state.unit) + ' from CW end.' },
+          { part: 'Base Side Rails', qty: 2, len: spec.baseLengthM, w: uprightW, th: frameStock, note: 'Parallel bottom runners supporting the A-frame and trough.' },
+          { part: 'Base End & Center Crossbars', qty: 3, len: spec.baseWidthM, w: uprightW, th: frameStock, note: 'Connects side rails cleanly at front, axle center, and rear.' },
+          { part: 'A-Frame Angled Uprights', qty: 4, len: d.uprightLengthM, w: uprightW, th: frameStock, note: 'Two triangular A-frames spaced apart so the counterweight swings freely.' },
+          { part: 'Sling Guide Trough', qty: 1, len: spec.baseLengthM * 0.72, w: d.beamDepthM * 1.6, th: frameStock * 0.5, note: 'Smooth center chute along base floor so the pouch slides cleanly.' },
+          { part: 'CW Hanger Struts / Box Sides', qty: 2, len: spec.cwHangerM, w: uprightW * 0.9, th: d.beamThicknessM * 0.85, note: 'Hangs from the short-arm pin; holds the counterweight hopper.' },
+          { part: 'Main Steel Axle & CW Pin', qty: 2, len: spec.baseWidthM * 0.95, w: d.axleDiameterM, th: d.axleDiameterM, note: 'Steel rod or hardwood dowel; lubricate pivot bore.' }
+        ];
+      }
+
+      function generateBuildSteps(spec) {
+        var d = derivedMetrics(spec);
+        var u = state.unit;
+        return [
+          { n: 1, title: 'Cut & Drill the Throwing Arm', callout: 'Total: ' + formatLength(d.totalArmM, u) + '  •  Pivot @ ' + formatLength(spec.shortArmM, u) + '  •  Long side: ' + formatLength(spec.longArmM, u), body: 'Cut one straight beam to the full arm length. Drill the main axle hole squarely from the CW end and drill a second smaller hole near the tip for the hinged counterweight pin.', tip: 'Taper the last 40% of the long arm toward the tip to reduce rotational inertia.' },
+          { n: 2, title: 'Assemble the Base Frame & Trough', callout: 'Footprint: ' + formatLength(spec.baseLengthM, u) + ' × ' + formatLength(spec.baseWidthM, u) + '  •  Stock: ' + formatSmallLength(d.beamDepthM, u), body: 'Join the two side rails with three crossbars to form a rigid rectangle. Attach a smooth central trough strip down the floor so the projectile pouch glides smoothly.', tip: 'Keep the inner gap wider than your counterweight box so it never rubs the frame.' },
+          { n: 3, title: 'Erect the Twin A-Frame Uprights', callout: 'Pivot Height: ' + formatLength(spec.pivotHeightM, u) + '  •  Uprights (×4): ' + formatLength(d.uprightLengthM, u) + '  •  Axle Ø: ' + formatSmallLength(d.axleDiameterM, u), body: 'Fasten two matching A-frame triangles vertically onto the base rails, centered slightly forward of midpoint. Drill aligned axle holes at the top apex.', tip: 'Add triangular corner gussets at the base joints for heavy whip shock.' },
+          { n: 4, title: 'Hang the Pivoting Counterweight', callout: 'Hanger Drop: ' + formatLength(spec.cwHangerM, u) + '  •  CW Mass: ' + formatMass(spec.cwMassKg, u) + '  •  Clearance: ' + formatLength(d.cwGroundClearanceM, u), body: 'Suspend a compact weight hopper by two hanger arms from the short-arm pin. Load with washers, steel shot, sand, or coins to hit the target mass.', tip: 'A hinged counterweight drops straighter than a fixed weight, transferring up to 30% more energy.' },
+          { n: 5, title: 'Rig the Sling & Release Pin', callout: 'Sling Length: ' + formatLength(spec.slingLengthM, u) + '  •  Pin Angle: ' + Math.round(spec.releasePinAngleDeg) + '°  •  Ammo: ' + formatMass(spec.projectileMassKg, u), body: 'Tie one cord end to the long-arm tip, place a pouch in the middle, and tie a loop to the free end. Drive a smooth headless release pin forward at the tip.', tip: 'Flatten the pin angle slightly if shots loft too high; bend steeper if shots dive early.' },
+          { n: 6, title: 'Install Trigger & Test Fire', callout: 'Target Ratio: ' + d.armRatio.toFixed(1) + ':1 Arm  •  ' + Math.round(d.massRatio) + ':1 Mass', body: 'Fit a hook-and-pin trigger latch near the rear crossbar to hold the arm cocked down safely. Pull the sling taut in the trough before releasing.', tip: 'Never dry-fire without a projectile — all energy slams straight into the frame.' }
+        ];
+      }
+
+      // Sketch Drawing Engine (Retina HiDPI Safari-safe Canvas)
+      function drawSketchLine(ctx, x1, y1, x2, y2, color, lw, overshoot) {
+        var dx = x2 - x1, dy = y2 - y1;
+        var len = Math.hypot(dx, dy);
+        if (len < 0.5) return;
+        var ux = dx / len, uy = dy / len;
+        var ov = overshoot || 0;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1 - ux * ov, y1 - uy * ov);
+        ctx.lineTo(x2 + ux * ov, y2 + uy * ov);
+        ctx.stroke();
+
+        ctx.globalAlpha *= 0.28;
+        ctx.lineWidth = lw * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(x1 + 0.8, y1 + 0.6);
+        ctx.lineTo(x2 - 0.5, y2 + 0.7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderCanvas() {
+        var canvas = document.getElementById('trebCanvas');
+        var wrap = canvas.parentElement;
+        var dpr = window.devicePixelRatio || 1;
+        var w = wrap.clientWidth || 320;
+        var h = wrap.clientHeight || 280;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        var spec = state.spec;
+        var sim = state.sim;
+        var frame = sim.frames[clamp(state.frameIndex, 0, Math.max(sim.frames.length - 1, 0))] || null;
+
+        // Classic Prussian blue cyanotype drafting grid
+        ctx.fillStyle = '#0e3358';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.lineWidth = 0.8;
+        var step = 22;
+        for (var gx = 0; gx < w; gx += step) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (var gy = 0; gy < h; gy += step) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+        // Blueprint cyan margin rule
+        ctx.strokeStyle = 'rgba(127, 212, 255, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, h); ctx.stroke();
+
+        var pad = 28;
+        var drawW = w - pad * 2;
+        var drawH = h - pad * 2;
+        var ink = '#f4f8ff';
+        var prussian = '#7fd4ff';
+        var sepia = '#b5e7ff';
+        var sanguine = '#ffffff';
+        var verdigris = '#b5e7ff';
+
+        if (state.canvasMode === 'TRAJECTORY' && sim.trajectoryPoints.length >= 2) {
+          var maxRange = Math.max(sim.rangeM, 1.0);
+          var maxY = Math.max(sim.maxHeightM, spec.pivotHeightM + 0.5, 0.5);
+          var groundY = h - 38;
+          var originX = 48;
+          var usableW = w - originX - 28;
+          var usableH = groundY - 24;
+          var scale = Math.min(usableW / (maxRange * 1.06), usableH / (maxY * 1.15));
+
+          drawSketchLine(ctx, 22, groundY, w - 16, groundY, ink, 1.8, 3);
+
+          // Tiny trebuchet silhouette at origin
+          var pY = groundY - spec.pivotHeightM * scale;
+          drawSketchLine(ctx, originX - spec.baseLengthM * 0.4 * scale, groundY, originX + spec.baseLengthM * 0.4 * scale, groundY, sepia, 2.2, 1);
+          drawSketchLine(ctx, originX - spec.baseLengthM * 0.25 * scale, groundY, originX, pY, sepia, 1.8, 1);
+          drawSketchLine(ctx, originX + spec.baseLengthM * 0.25 * scale, groundY, originX, pY, sepia, 1.8, 1);
+
+          // Dashed white trajectory
+          ctx.save();
+          ctx.strokeStyle = sanguine;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          sim.trajectoryPoints.forEach(function (pt, idx) {
+            var sx = originX + pt[0] * scale;
+            var sy = groundY - pt[1] * scale;
+            if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.restore();
+
+          // Landing X marker
+          var landX = originX + sim.rangeM * scale;
+          drawSketchLine(ctx, landX - 5, groundY - 5, landX + 5, groundY + 5, sanguine, 2, 0);
+          drawSketchLine(ctx, landX - 5, groundY + 5, landX + 5, groundY - 5, sanguine, 2, 0);
+
+          if (frame && frame.isReleased) {
+            var px = originX + frame.projectileX * scale;
+            var py = groundY - frame.projectileY * scale;
+            ctx.fillStyle = sanguine;
+            ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0e3358'; ctx.lineWidth = 1.4; ctx.stroke();
+          }
+          return;
+        }
+
+        // SKETCH MACHINE MODE
+        var maxReachAbove = spec.pivotHeightM + spec.longArmM * 1.05;
+        var spanX = Math.max(spec.baseLengthM * 1.35, spec.longArmM * 2.15);
+        var mScale = Math.min(drawW / spanX, drawH / maxReachAbove);
+        var originX = w * 0.44;
+        var groundY = h - 34;
+        var pivotY = groundY - spec.pivotHeightM * mScale;
+
+        // Ground baseline with hatching ticks
+        drawSketchLine(ctx, 18, groundY, w - 18, groundY, ink, 1.8, 4);
+        for (var tx = 26; tx < w - 24; tx += 16) {
+          drawSketchLine(ctx, tx, groundY, tx - 6, groundY + 7, 'rgba(244,248,255,0.45)', 1.0, 0);
+        }
+
+        // Base beam & A-frame legs
+        var baseHalf = (spec.baseLengthM * mScale) * 0.5;
+        var baseLeft = originX - baseHalf * 1.12;
+        var baseRight = originX + baseHalf * 0.88;
+        var splayLeft = originX - spec.baseLengthM * 0.28 * mScale;
+        var splayRight = originX + spec.baseLengthM * 0.28 * mScale;
+
+        // Translucent white blueprint beam fill on base
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillRect(baseLeft, groundY - 7, baseRight - baseLeft, 7);
+        drawSketchLine(ctx, baseLeft, groundY - 7, baseRight, groundY - 7, ink, 1.8, 2);
+        drawSketchLine(ctx, baseLeft, groundY, baseRight, groundY, ink, 1.8, 2);
+
+        // A-Frame Uprights & Gusset Crossbar
+        drawSketchLine(ctx, splayLeft, groundY - 4, originX, pivotY, 'rgba(255, 255, 255, 0.25)', 4.2, 2);
+        drawSketchLine(ctx, splayRight, groundY - 4, originX, pivotY, 'rgba(255, 255, 255, 0.25)', 4.2, 2);
+        drawSketchLine(ctx, splayLeft, groundY - 4, originX, pivotY, ink, 1.5, 3);
+        drawSketchLine(ctx, splayRight, groundY - 4, originX, pivotY, ink, 1.5, 3);
+        var midLeftX = splayLeft + (originX - splayLeft) * 0.42;
+        var midRightX = splayRight + (originX - splayRight) * 0.42;
+        var midY = (groundY - 4) + (pivotY - (groundY - 4)) * 0.42;
+        drawSketchLine(ctx, midLeftX, midY, midRightX, midY, ink, 1.6, 4);
+
+        // Throwing Arm
+        var theta = frame ? frame.thetaRad : 48 * Math.PI / 180;
+        var psi = frame ? frame.psiRad : 0.0;
+        var alpha = frame ? frame.alphaRad : -Math.PI * 0.35;
+
+        var cwEndX = originX + spec.shortArmM * mScale * Math.sin(theta);
+        var cwEndY = pivotY + spec.shortArmM * mScale * Math.cos(theta);
+        var tipX = originX - spec.longArmM * mScale * Math.sin(theta);
+        var tipY = pivotY + spec.longArmM * mScale * Math.cos(theta);
+
+        // Double-pass cyan wash & white drafting outline on throwing arm
+        drawSketchLine(ctx, cwEndX, cwEndY, tipX, tipY, 'rgba(127, 212, 255, 0.24)', 8, 0);
+        drawSketchLine(ctx, cwEndX, cwEndY, tipX, tipY, prussian, 3.4, 2);
+        drawSketchLine(ctx, cwEndX, cwEndY, tipX, tipY, ink, 1.4, 3);
+
+        // Hinged Counterweight Hopper with White Cross-Hatching
+        var cwHangEndX = cwEndX + spec.cwHangerM * mScale * Math.sin(psi);
+        var cwHangEndY = cwEndY + spec.cwHangerM * mScale * Math.cos(psi);
+        drawSketchLine(ctx, cwEndX, cwEndY, cwHangEndX, cwHangEndY, ink, 2.0, 1);
+
+        var bw = Math.max(spec.shortArmM * mScale * 0.64, 16);
+        var bh = Math.max(spec.shortArmM * mScale * 0.56, 14);
+        var topW = bw * 0.72;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cwHangEndX - topW / 2, cwHangEndY);
+        ctx.lineTo(cwHangEndX + topW / 2, cwHangEndY);
+        ctx.lineTo(cwHangEndX + bw / 2, cwHangEndY + bh);
+        ctx.lineTo(cwHangEndX - bw / 2, cwHangEndY + bh);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(127, 212, 255, 0.18)';
+        ctx.fill();
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(244, 248, 255, 0.38)';
+        ctx.lineWidth = 1.0;
+        for (var hx = cwHangEndX - bw; hx < cwHangEndX + bw; hx += 4.5) {
+          ctx.beginPath();
+          ctx.moveTo(hx, cwHangEndY + bh);
+          ctx.lineTo(hx + bh * 0.7, cwHangEndY);
+          ctx.stroke();
+        }
+        ctx.restore();
+        drawSketchLine(ctx, cwHangEndX - topW / 2, cwHangEndY, cwHangEndX + topW / 2, cwHangEndY, ink, 1.7, 1);
+        drawSketchLine(ctx, cwHangEndX + topW / 2, cwHangEndY, cwHangEndX + bw / 2, cwHangEndY + bh, ink, 1.7, 1);
+        drawSketchLine(ctx, cwHangEndX + bw / 2, cwHangEndY + bh, cwHangEndX - bw / 2, cwHangEndY + bh, ink, 1.7, 1);
+        drawSketchLine(ctx, cwHangEndX - bw / 2, cwHangEndY + bh, cwHangEndX - topW / 2, cwHangEndY, ink, 1.7, 1);
+
+        // Axle Pivot Joint
+        ctx.fillStyle = '#0e3358';
+        ctx.beginPath(); ctx.arc(originX, pivotY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = prussian;
+        ctx.beginPath(); ctx.arc(originX, pivotY, 2.3, 0, Math.PI * 2); ctx.fill();
+
+        // Sling & Projectile
+        var isRel = frame ? frame.isReleased : false;
+        var pX = frame ? originX + frame.projectileX * mScale : tipX - spec.slingLengthM * mScale * Math.sin(alpha);
+        var pY = frame ? groundY - frame.projectileY * mScale : tipY + spec.slingLengthM * mScale * Math.cos(alpha);
+
+        if (!isRel) {
+          var midSlingX = (tipX + pX) / 2;
+          var midSlingY = (tipY + pY) / 2 + 4;
+          ctx.strokeStyle = verdigris;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.quadraticCurveTo(midSlingX, midSlingY, pX, pY);
+          ctx.stroke();
+        }
+        ctx.fillStyle = sanguine;
+        ctx.beginPath(); ctx.arc(pX, pY, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0e3358'; ctx.lineWidth = 1.4; ctx.stroke();
+
+        // Dimension Height Bracket on Right Side
+        var dimX = w - 24;
+        drawSketchLine(ctx, originX, pivotY, dimX, pivotY, 'rgba(181,231,255,0.40)', 1, 0);
+        drawSketchLine(ctx, dimX, pivotY, dimX, groundY, prussian, 1.3, 2);
+        ctx.save();
+        ctx.fillStyle = ink;
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.translate(dimX - 4, (pivotY + groundY) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('H ' + formatLength(spec.pivotHeightM, state.unit), 0, 0);
+        ctx.restore();
+      }
+
+      function renderUI() {
+        var spec = state.spec;
+        var sim = state.sim;
+        var d = derivedMetrics(spec);
+        var u = state.unit;
+        var p = PROFILES[spec.profileKey];
+
+        // Top Bar
+        document.getElementById('topbarSub').textContent = formatLength(d.totalArmM, u) + ' • ' + p.displayName;
+        var topSync = document.getElementById('topSyncBtn');
+        topSync.textContent = spec.syncProportions ? 'Synced' : 'Custom';
+        topSync.className = 'pill-btn ' + (spec.syncProportions ? 'synced' : '');
+        document.getElementById('unitBtn').textContent = u === 'METRIC' ? 'cm / kg' : 'in / lb';
+
+        // Canvas Footer & Badges
+        document.getElementById('canvasStatusBadge').textContent = d.armRatio.toFixed(1) + ':1 ARM · ' + Math.round(d.massRatio) + ':1 CW';
+        document.getElementById('canvasReadoutLeft').textContent = 'Arm: ' + formatLength(d.totalArmM, u) + ' | Pivot: ' + formatLength(spec.pivotHeightM, u) + ' | Base: ' + formatLength(spec.baseLengthM, u);
+        var canLaunch = sim.status === 'SUCCESS' || sim.status === 'GEOMETRY_COLLISION';
+        document.getElementById('canvasReadoutRight').textContent = 'Range: ' + (canLaunch ? formatRange(sim.rangeM, u) : '—');
+
+        // Mode toggle
+        document.getElementById('modeSketchBtn').className = 'mode-btn' + (state.canvasMode === 'SKETCH' ? ' active' : '');
+        document.getElementById('modeArcBtn').className = 'mode-btn' + (state.canvasMode === 'TRAJECTORY' ? ' active' : '');
+
+        // Playback controls
+        var fireBtn = document.getElementById('fireBtn');
+        fireBtn.disabled = sim.frames.length === 0;
+        fireBtn.textContent = state.playing ? 'Pause' : 'Fire Launch';
+        var scrub = document.getElementById('scrubSlider');
+        var scrubRow = document.getElementById('scrubberRow');
+        if (sim.frames.length > 1) {
+          scrubRow.style.display = 'flex';
+          scrub.max = sim.frames.length - 1;
+          scrub.value = state.frameIndex;
+          var curF = sim.frames[clamp(state.frameIndex, 0, sim.frames.length - 1)];
+          document.getElementById('scrubTime').textContent = 't ' + curF.timeSec.toFixed(2) + 's';
+          document.getElementById('scrubAngle').textContent = 'θ ' + Math.round(curF.thetaRad * 180 / Math.PI) + '°';
+        } else {
+          scrubRow.style.display = 'none';
+        }
+
+        // Telemetry
+        document.getElementById('teleRange').textContent = canLaunch ? formatRange(sim.rangeM, u) : '—';
+        document.getElementById('teleApex').textContent = canLaunch ? 'Apex ' + formatRange(sim.maxHeightM, u) : 'No launch';
+        document.getElementById('teleSpeed').textContent = sim.launchSpeedMps > 0 ? formatSpeed(sim.launchSpeedMps, u) : '—';
+        document.getElementById('teleRpm').textContent = sim.peakArmRpm > 0 ? Math.round(sim.peakArmRpm) + ' RPM peak' : '—';
+        document.getElementById('teleAngle').textContent = sim.launchSpeedMps > 0 ? sim.launchAngleDeg.toFixed(1) + '°' : '—';
+        document.getElementById('telePin').textContent = 'Pin ' + Math.round(spec.releasePinAngleDeg) + '° (Opt ' + Math.round(sim.optimalPinAngleDeg) + '°)';
+        document.getElementById('teleEff').textContent = sim.efficiencyPercent > 0 ? Math.round(sim.efficiencyPercent) + '%' : '—';
+        document.getElementById('teleHang').textContent = sim.flightTimeSec > 0 ? sim.flightTimeSec.toFixed(2) + 's hang time' : '—';
+
+        // Presets & Quick Slider
+        document.getElementById('presetSubDesktop').textContent = formatLength(PRESETS.DESKTOP, u);
+        document.getElementById('presetSubTabletop').textContent = formatLength(PRESETS.TABLETOP, u);
+        document.getElementById('presetSubYard').textContent = formatLength(PRESETS.YARD_MODEL, u);
+        var presetBtns = document.querySelectorAll('#presetBar .seg-btn');
+        presetBtns.forEach(function (btn) {
+          var pk = btn.getAttribute('data-preset');
+          btn.classList.toggle('active', Math.abs(d.totalArmM - PRESETS[pk]) < 0.02);
+        });
+        document.getElementById('quickArmLabel').textContent = formatLength(d.totalArmM, u);
+        document.getElementById('quickArmSlider').value = clamp(d.totalArmM, 0.20, 2.20);
+
+        document.getElementById('miniPivot').textContent = formatLength(spec.pivotHeightM, u);
+        document.getElementById('miniSling').textContent = formatLength(spec.slingLengthM, u);
+        document.getElementById('miniCw').textContent = formatMass(spec.cwMassKg, u);
+        document.getElementById('miniAmmo').textContent = formatMass(spec.projectileMassKg, u);
+
+        // Diagnostics
+        var diagBox = document.getElementById('diagnosticsBox');
+        if (sim.warnings.length === 0 && sim.status === 'SUCCESS') {
+          diagBox.innerHTML = '<div class="banner ok"><strong>Balanced Geometry</strong>' + formatLength(d.cwGroundClearanceM, u) + ' clearance beneath counterweight basket.</div>';
+        } else {
+          diagBox.innerHTML = sim.warnings.map(function (w) {
+            return '<div class="banner ' + (w.isCritical ? 'crit' : 'warn') + '"><strong>' + w.title + '</strong>' + w.detail + '</div>';
+          }).join('');
+        }
+
+        // Calculator Sync & Profile
+        var calcSw = document.getElementById('calcSyncSwitch');
+        calcSw.classList.toggle('on', spec.syncProportions);
+        document.getElementById('syncDesc').textContent = spec.syncProportions
+          ? 'Edit any value — all lengths & weights rescale together'
+          : 'Custom ratio mode — test off-ratio builds in simulator';
+        document.getElementById('ratioSplitLabel').textContent = d.armRatio.toFixed(2) + ':1  (' + formatLength(spec.shortArmM, u) + ' : ' + formatLength(spec.longArmM, u) + ')';
+        var shortPct = clamp((spec.shortArmM / d.totalArmM) * 100, 10, 50);
+        document.getElementById('splitShortBar').style.width = shortPct.toFixed(1) + '%';
+        document.getElementById('splitLongBar').style.width = (100 - shortPct).toFixed(1) + '%';
+        document.querySelectorAll('#profileBar .seg-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-profile') === spec.profileKey);
+        });
+        document.getElementById('profileSub').textContent = p.subtitle;
+
+        renderCalculatorParams();
+        renderGuide();
+        renderCanvas();
+      }
+
+      function renderCalculatorParams() {
+        var container = document.getElementById('paramGroupsContainer');
+        var spec = state.spec;
+        var sim = state.sim;
+        var p = PROFILES[spec.profileKey];
+
+        var hints = {
+          TOTAL_ARM: 'L1 + L2 (' + (1 + p.longToShort).toFixed(2) + ' × L1)',
+          SHORT_ARM: 'Base scale unit (1.00 × L1)',
+          LONG_ARM: 'Optimal whip = ' + p.longToShort + ' × L1',
+          PIVOT_HEIGHT: 'Clearance height = ' + p.pivotHeightRatio + ' × L1',
+          SLING_LENGTH: Math.round(p.slingToLongRatio * 100) + '% of Long Arm (L2)',
+          COUNTERWEIGHT_HANGER: 'Hinge drop = ' + p.hangerToShortRatio + ' × L1',
+          BASE_LENGTH: 'Stability base = ' + p.baseLengthToShortRatio + ' × L1',
+          BASE_WIDTH: 'Lateral stance = ' + p.baseWidthToShortRatio + ' × L1',
+          COUNTERWEIGHT_MASS: 'Cube-law structural load (' + Math.round(p.cwToProjectileRatio) + ':1)',
+          PROJECTILE_MASS: '1 / ' + Math.round(p.cwToProjectileRatio) + ' of Counterweight',
+          RELEASE_PIN_ANGLE: 'Tip pin forward hook angle',
+          TARGET_RANGE: 'Simulated aerodynamic range'
+        };
+
+        var html = '';
+        PARAM_GROUPS.forEach(function (grp) {
+          html += '<div class="section-head"><div class="diamond"></div><h2>' + grp.title + '</h2><div class="dashed-rule"></div></div>';
+          PARAMS.filter(function (pm) { return pm.group === grp.key; }).forEach(function (pm) {
+            var val = paramToDisplay(pm.key, spec, sim);
+            var formatted = pm.key === 'RELEASE_PIN_ANGLE' ? val.toFixed(0) : (val >= 10 ? val.toFixed(1) : val.toFixed(2));
+            var isDriver = state.lastDriver === pm.key;
+            var badge = isDriver
+              ? '<span class="status-badge driver">DRIVER</span>'
+              : (spec.syncProportions && pm.key !== 'RELEASE_PIN_ANGLE' ? '<span class="status-badge synced">SYNCED</span>' : '');
+            html += '<div class="param-card' + (isDriver ? ' driver' : '') + '">' +
+              '<div class="param-top">' +
+                '<div class="param-id"><span class="sym-tag">' + pm.sym + '</span><div><div class="param-name">' + pm.label + '</div><div class="param-hint">' + hints[pm.key] + '</div></div></div>' +
+                badge +
+              '</div>' +
+              '<div class="param-controls">' +
+                '<button type="button" class="step-btn" data-step="-1" data-param="' + pm.key + '" aria-label="Decrease ' + pm.label + '">−</button>' +
+                '<div class="input-wrap"><input type="number" step="any" inputmode="decimal" data-param-input="' + pm.key + '" value="' + formatted + '"><span class="unit-suffix">' + paramUnitSuffix(pm.key) + '</span></div>' +
+                '<button type="button" class="step-btn" data-step="1" data-param="' + pm.key + '" aria-label="Increase ' + pm.label + '">+</button>' +
+              '</div>' +
+            '</div>';
+            if (pm.key === 'RELEASE_PIN_ANGLE') {
+              html += '<button type="button" class="btn-secondary" id="optPinBtn" style="width:100%;">Auto-Optimize Pin Angle (Best: ' + Math.round(sim.optimalPinAngleDeg) + '°)</button>';
+            }
+          });
+        });
+
+        container.innerHTML = html;
+
+        // Wire input handlers
+        container.querySelectorAll('[data-step]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.getAttribute('data-param');
+            var dir = Number(btn.getAttribute('data-step'));
+            var cur = paramToDisplay(key, state.spec, state.sim);
+            var next = key === 'RELEASE_PIN_ANGLE'
+              ? clamp(cur + dir * 2, 15, 65)
+              : Math.max(cur * (dir > 0 ? 1.08 : 0.92), 0.1);
+            updateParam(key, displayToSi(key, next));
+          });
+        });
+
+        container.querySelectorAll('[data-param-input]').forEach(function (inp) {
+          function commit() {
+            var key = inp.getAttribute('data-param-input');
+            var v = parseFloat(String(inp.value).replace(',', '.'));
+            if (!isNaN(v) && v > 0) updateParam(key, displayToSi(key, v));
+          }
+          inp.addEventListener('change', commit);
+          inp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { inp.blur(); commit(); }
+          });
+        });
+
+        var optBtn = document.getElementById('optPinBtn');
+        if (optBtn) {
+          optBtn.addEventListener('click', function () {
+            updateParam('RELEASE_PIN_ANGLE', state.sim.optimalPinAngleDeg);
+          });
+        }
+      }
+
+      function renderGuide() {
+        var spec = state.spec;
+        var sim = state.sim;
+        var d = derivedMetrics(spec);
+        var u = state.unit;
+        var p = PROFILES[spec.profileKey];
+
+        document.getElementById('guideProfileBadge').textContent = p.displayName.toUpperCase() + ' • ' + d.armRatio.toFixed(2) + ':1 RATIO';
+        document.getElementById('guideArmSpan').textContent = formatLength(d.totalArmM, u);
+        document.getElementById('guideCwMass').textContent = formatMass(spec.cwMassKg, u);
+        var canLaunch = sim.status === 'SUCCESS' || sim.status === 'GEOMETRY_COLLISION';
+        document.getElementById('guideRange').textContent = canLaunch ? formatRange(sim.rangeM, u) : '—';
+
+        var cuts = generateCutList(spec);
+        var cutEl = document.getElementById('cutListContainer');
+        cutEl.innerHTML = cuts.map(function (c) {
+          var chk = !!state.checkedCuts[c.part];
+          var dims = formatLength(c.len, u) + ' × ' + formatSmallLength(c.w, u) + ' × ' + formatSmallLength(c.th, u);
+          return '<div class="check-card' + (chk ? ' done' : '') + '" data-cut="' + c.part + '">' +
+            '<span class="custom-check' + (chk ? ' checked' : '') + '">' + (chk ? '✓' : '') + '</span>' +
+            '<div style="flex:1;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                '<strong style="font-size:0.92rem;' + (chk ? 'text-decoration:line-through;' : '') + '">' + c.part + '</strong>' +
+                '<span class="status-badge" style="background:var(--sepia-wash);">QTY ' + c.qty + '</span>' +
+              '</div>' +
+              '<span class="dims-chip">' + dims + '</span>' +
+              '<div style="font-size:0.78rem; color:var(--graphite);">' + c.note + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        cutEl.querySelectorAll('[data-cut]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var k = card.getAttribute('data-cut');
+            state.checkedCuts[k] = !state.checkedCuts[k];
+            localStorage.setItem('treb_cuts', JSON.stringify(state.checkedCuts));
+            renderGuide();
+          });
+        });
+
+        var steps = generateBuildSteps(spec);
+        var doneCount = steps.filter(function (s) { return !!state.checkedSteps[s.n]; }).length;
+        document.getElementById('stepsProgressText').textContent = doneCount + ' / ' + steps.length;
+        document.getElementById('stepsProgressFill').style.width = ((doneCount / steps.length) * 100) + '%';
+
+        var stepsEl = document.getElementById('buildStepsContainer');
+        stepsEl.innerHTML = steps.map(function (s) {
+          var chk = !!state.checkedSteps[s.n];
+          return '<div class="check-card' + (chk ? ' step-done' : '') + '" data-step="' + s.n + '" style="flex-direction:column;">' +
+            '<div style="display:flex; align-items:center; width:100%; gap:10px;">' +
+              '<span class="step-num" style="' + (chk ? 'background:var(--verdigris);' : '') + '">0' + s.n + '</span>' +
+              '<strong style="flex:1; font-family:var(--sketch-font); font-size:1rem;">' + s.title + '</strong>' +
+              '<span class="custom-check' + (chk ? ' checked' : '') + '">' + (chk ? '✓' : '') + '</span>' +
+            '</div>' +
+            '<div class="callout-chip" style="width:100%;">' + s.callout + '</div>' +
+            '<div style="font-size:0.84rem; line-height:1.45;">' + s.body + '</div>' +
+            '<div class="tip-box" style="width:100%;">Tip: ' + s.tip + '</div>' +
+          '</div>';
+        }).join('');
+
+        stepsEl.querySelectorAll('[data-step]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var k = card.getAttribute('data-step');
+            state.checkedSteps[k] = !state.checkedSteps[k];
+            localStorage.setItem('treb_steps', JSON.stringify(state.checkedSteps));
+            renderGuide();
+          });
+        });
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+      }
+
+      function shareBlueprint() {
+        var spec = state.spec;
+        var sim = state.sim;
+        var d = derivedMetrics(spec);
+        var u = state.unit;
+        var p = PROFILES[spec.profileKey];
+        var lines = [
+          'TREBUCHET LAB — BLUEPRINT SPECS',
+          'Profile: ' + p.displayName + ' (' + d.armRatio.toFixed(2) + ':1 Arm, ' + Math.round(d.massRatio) + ':1 CW)',
+          'Total Arm: ' + formatLength(d.totalArmM, u) + ' (Short ' + formatLength(spec.shortArmM, u) + ' / Long ' + formatLength(spec.longArmM, u) + ')',
+          'Pivot Height: ' + formatLength(spec.pivotHeightM, u) + ' | Sling: ' + formatLength(spec.slingLengthM, u),
+          'Base Footprint: ' + formatLength(spec.baseLengthM, u) + ' x ' + formatLength(spec.baseWidthM, u),
+          'Counterweight: ' + formatMass(spec.cwMassKg, u) + ' | Projectile: ' + formatMass(spec.projectileMassKg, u),
+          'Est. Throw Range: ' + formatRange(sim.rangeM, u) + ' @ ' + formatSpeed(sim.launchSpeedMps, u)
+        ].join('\n');
+
+        if (navigator.share) {
+          navigator.share({ title: 'Trebuchet Lab Blueprint', text: lines }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines).then(function () {
+            showToast('Blueprint specs copied to clipboard!');
+          });
+        } else {
+          showToast('Use Export PNG or copy specs');
+        }
+
+        // Also download PNG sketch snapshot on desktop/Safari
+        try {
+          var canvas = document.getElementById('trebCanvas');
+          var link = document.createElement('a');
+          link.download = 'trebuchet-blueprint-sketch.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } catch (e) {}
+      }
+
+      function stopAnim() {
+        state.playing = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+
+      function startAnim() {
+        if (!state.sim.frames.length) return;
+        if (state.frameIndex >= state.sim.frames.length - 1) state.frameIndex = 0;
+        state.playing = true;
+        var lastTs = null;
+        function tick(ts) {
+          if (!state.playing) return;
+          if (lastTs === null) lastTs = ts;
+          var dt = ts - lastTs;
+          if (dt >= 22) {
+            lastTs = ts;
+            state.frameIndex++;
+            if (state.frameIndex >= state.sim.frames.length) {
+              state.frameIndex = state.sim.frames.length - 1;
+              state.playing = false;
+              renderUI();
+              return;
+            }
+            renderUI();
+          }
+          state.rafId = requestAnimationFrame(tick);
+        }
+        renderUI();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function recompute() {
+        stopAnim();
+        state.frameIndex = 0;
+        state.sim = simulateTrebuchet(state.spec, true, state.unit);
+        renderUI();
+      }
+
+      // Wire Navigation & Global Controls
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.tab = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          document.querySelectorAll('.panel').forEach(function (pl) { pl.classList.toggle('active', pl.id === 'panel-' + state.tab); });
+          if (state.tab === 'blueprint') renderCanvas();
+        });
+      });
+
+      document.getElementById('topSyncBtn').addEventListener('click', function () {
+        state.spec.syncProportions = !state.spec.syncProportions;
+        recompute();
+      });
+
+      document.getElementById('calcSyncSwitch').addEventListener('click', function () {
+        state.spec.syncProportions = !state.spec.syncProportions;
+        recompute();
+      });
+
+      document.getElementById('unitBtn').addEventListener('click', function () {
+        state.unit = state.unit === 'IMPERIAL' ? 'METRIC' : 'IMPERIAL';
+        recompute();
+      });
+
+      document.getElementById('topShareBtn').addEventListener('click', shareBlueprint);
+      document.getElementById('shareBlueprintBtn').addEventListener('click', shareBlueprint);
+
+      document.getElementById('gotoCalcBtn').addEventListener('click', function () {
+        document.querySelector('.tab-btn[data-tab="calculator"]').click();
+      });
+
+      document.getElementById('modeSketchBtn').addEventListener('click', function () {
+        state.canvasMode = 'SKETCH';
+        renderUI();
+      });
+      document.getElementById('modeArcBtn').addEventListener('click', function () {
+        state.canvasMode = 'TRAJECTORY';
+        renderUI();
+      });
+
+      document.getElementById('fireBtn').addEventListener('click', function () {
+        if (state.playing) { stopAnim(); renderUI(); } else startAnim();
+      });
+
+      document.getElementById('cockBtn').addEventListener('click', function () {
+        stopAnim();
+        state.frameIndex = 0;
+        renderUI();
+      });
+
+      document.getElementById('scrubSlider').addEventListener('input', function (e) {
+        stopAnim();
+        state.frameIndex = Number(e.target.value);
+        renderUI();
+      });
+
+      document.querySelectorAll('#presetBar .seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pk = btn.getAttribute('data-preset');
+          var p = PROFILES[state.spec.profileKey];
+          state.lastDriver = 'TOTAL_ARM';
+          state.spec = buildScaledSpec(PRESETS[pk] / (1 + p.longToShort), state.spec.profileKey, state.spec.releasePinAngleDeg, state.spec.syncProportions);
+          recompute();
+        });
+      });
+
+      document.getElementById('quickArmSlider').addEventListener('input', function (e) {
+        updateParam('TOTAL_ARM', Number(e.target.value));
+      });
+
+      document.querySelectorAll('#profileBar .seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pk = btn.getAttribute('data-profile');
+          var p = PROFILES[pk];
+          var totalArm = state.spec.shortArmM + state.spec.longArmM;
+          state.spec = buildScaledSpec(totalArm / (1 + p.longToShort), pk, state.spec.releasePinAngleDeg, state.spec.syncProportions);
+          recompute();
+        });
+      });
+
+      window.addEventListener('resize', renderCanvas);
+      recompute();
+    })();
+  </script>
+</body>
+</html>

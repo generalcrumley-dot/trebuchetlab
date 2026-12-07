@@ -22,6 +22,7 @@ import com.example.domain.model.UnitSystem
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
 
@@ -35,7 +36,7 @@ object BlueprintSharer {
         units: UnitSystem
     ) {
         val summaryText = buildSummaryText(spec, simulation, cutList, units)
-        val subject = "Trebuchet Lab Blueprint (${TrebuchetCalculator.formatLength(spec.totalArmM, units)} Arm)"
+        val subject = "Trebuchet Lab Sketch (${TrebuchetCalculator.formatLength(spec.totalArmM, units)} Arm)"
 
         val imageUri = runCatching {
             val dir = File(context.cacheDir, "blueprints").apply { mkdirs() }
@@ -54,7 +55,7 @@ object BlueprintSharer {
                 putExtra(Intent.EXTRA_STREAM, imageUri)
                 putExtra(Intent.EXTRA_SUBJECT, subject)
                 putExtra(Intent.EXTRA_TEXT, summaryText)
-                clipData = ClipData.newRawUri("Trebuchet Blueprint", imageUri)
+                clipData = ClipData.newRawUri("Trebuchet Sketch Blueprint", imageUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         } else {
@@ -66,7 +67,7 @@ object BlueprintSharer {
         }
 
         runCatching {
-            val chooser = Intent.createChooser(sendIntent, "Share Trebuchet Blueprint")
+            val chooser = Intent.createChooser(sendIntent, "Share Trebuchet Sketch Plans")
             chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(chooser)
         }.onFailure {
@@ -85,7 +86,7 @@ object BlueprintSharer {
         fun mass(kg: Double) = TrebuchetCalculator.formatMass(kg, units)
 
         return buildString {
-            appendLine("TREBUCHET LAB — BLUEPRINT & CUT LIST")
+            appendLine("TREBUCHET LAB — SKETCHED BLUEPRINT & CUT LIST")
             appendLine("Profile: ${spec.profile.displayName} (${String.format("%.2f", spec.armRatio)}:1 Arm, ${String.format("%.0f", spec.massRatio)}:1 Mass)")
             appendLine()
             appendLine("KEY DIMENSIONS")
@@ -121,41 +122,50 @@ object BlueprintSharer {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // Blueprint slate background
-        val bgColor = Color.parseColor("#16232E")
-        val gridColor = Color.parseColor("#25394A")
-        val borderColor = Color.parseColor("#4B6D87")
-        val frameColor = Color.parseColor("#74BCE3")
-        val armColor = Color.parseColor("#E5A93C")
-        val slingColor = Color.parseColor("#63C7AC")
-        val projColor = Color.parseColor("#FF7A70")
-        val inkColor = Color.parseColor("#F4EFE6")
-        val mutedColor = Color.parseColor("#9DB0C0")
+        // Traditional Cyanotype Blueprint style matching app
+        val paperColor = Color.parseColor("#0D3258")
+        val gridMinorColor = Color.parseColor("#184573")
+        val gridMajorColor = Color.parseColor("#2A629A")
+        val inkColor = Color.parseColor("#F4F8FF")
+        val frameWashColor = Color.parseColor("#26FFFFFF")
+        val armWashColor = Color.parseColor("#387FD4FF")
+        val sepiaInkColor = Color.parseColor("#7FD4FF")
+        val slingColor = Color.parseColor("#B5E7FF")
+        val projColor = Color.parseColor("#FFFFFF")
+        val mutedInk = Color.parseColor("#A8C6E6")
 
-        canvas.drawColor(bgColor)
+        canvas.drawColor(paperColor)
 
-        // Drafting grid
-        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = gridColor
-            strokeWidth = 1.5f
-        }
-        val gridStep = 50f
-        var gx = gridStep
+        // Blueprint grid
+        val minorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gridMinorColor; strokeWidth = 1.2f }
+        val majorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gridMajorColor; strokeWidth = 1.8f }
+        val step = 40f
+        var ix = 0
+        var gx = step
         while (gx < width) {
-            canvas.drawLine(gx, 0f, gx, height.toFloat(), gridPaint)
-            gx += gridStep
+            ix++
+            canvas.drawLine(gx, 0f, gx, height.toFloat(), if (ix % 4 == 0) majorPaint else minorPaint)
+            gx += step
         }
-        var gy = gridStep
+        var iy = 0
+        var gy = step
         while (gy < height) {
-            canvas.drawLine(0f, gy, width.toFloat(), gy, gridPaint)
-            gy += gridStep
+            iy++
+            canvas.drawLine(0f, gy, width.toFloat(), gy, if (iy % 4 == 0) majorPaint else minorPaint)
+            gy += step
         }
 
-        // Outer technical border
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = borderColor
-            style = Paint.Style.STROKE
+        // Blueprint drafting margin rule & crisp white border
+        val marginPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#667FD4FF")
             strokeWidth = 3f
+        }
+        canvas.drawLine(64f, 24f, 64f, height - 24f, marginPaint)
+
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = inkColor
+            style = Paint.Style.STROKE
+            strokeWidth = 3.5f
         }
         canvas.drawRect(24f, 24f, width - 24f, height - 24f, borderPaint)
 
@@ -163,22 +173,22 @@ object BlueprintSharer {
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = inkColor
             textSize = 36f
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = armColor
+            color = sepiaInkColor
             textSize = 22f
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
         }
-        canvas.drawText("TREBUCHET LAB  •  MODEL BLUEPRINT", 56f, 78f, titlePaint)
+        canvas.drawText("TREBUCHET LAB  •  FIELD SKETCH & PLANS", 88f, 78f, titlePaint)
         canvas.drawText(
             "${spec.profile.displayName.uppercase()}   |   ARM ${String.format("%.2f", spec.armRatio)}:1   |   MASS ${String.format("%.0f", spec.massRatio)}:1",
-            56f,
-            112f,
+            88f,
+            114f,
             subPaint
         )
 
-        // Scale trebuchet inside main schematic region
+        // Scale trebuchet
         val l1 = spec.shortArmM
         val l2 = spec.longArmM
         val h = spec.pivotHeightM
@@ -191,47 +201,63 @@ object BlueprintSharer {
 
         val drawTop = 145f
         val drawBottom = 770f
-        val usableW = width - 160f
+        val usableW = width - 190f
         val usableH = drawBottom - drawTop
         val scale = minOf(usableW / worldWidth.toFloat(), usableH / worldHeight.toFloat())
 
-        val originX = width * 0.47f
+        val originX = width * 0.48f
         val groundY = drawBottom
 
         fun sx(wx: Double) = originX + (wx * scale).toFloat()
         fun sy(wy: Double) = groundY - (wy * scale).toFloat()
 
-        // Ground line
-        val groundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = mutedColor
-            strokeWidth = 3f
-        }
-        canvas.drawLine(64f, groundY, width - 64f, groundY, groundPaint)
-
-        // Base beam
-        val baseBeamH = max(spec.beamDepthM * 0.85, h * 0.045)
-        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = frameColor
-            strokeWidth = 12f
+        // Ground line + hatch ticks
+        val inkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = inkColor
+            strokeWidth = 3.5f
             strokeCap = Paint.Cap.ROUND
         }
-        canvas.drawLine(
-            sx(-baseL * 0.56), sy(baseBeamH * 0.5),
-            sx(baseL * 0.44), sy(baseBeamH * 0.5),
-            framePaint
-        )
+        canvas.drawLine(82f, groundY, width - 64f, groundY, inkPaint)
+        val hatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = mutedInk
+            setAlpha(110)
+            strokeWidth = 2f
+        }
+        var hx = 96f
+        while (hx < width - 76f) {
+            canvas.drawLine(hx, groundY, hx - 12f, groundY + 14f, hatchPaint)
+            hx += 22f
+        }
 
-        // A-Frame uprights
+        // Base & A-frame beams
+        val baseBeamH = max(spec.beamDepthM * 0.85, h * 0.045)
         val splay = baseL * 0.19
         val px = sx(0.0)
         val py = sy(h)
-        framePaint.strokeWidth = 9f
-        canvas.drawLine(sx(-splay), sy(baseBeamH * 0.5), px, py, framePaint)
-        canvas.drawLine(sx(splay), sy(baseBeamH * 0.5), px, py, framePaint)
-        framePaint.strokeWidth = 6f
-        canvas.drawLine(sx(-splay * 0.55), sy(h * 0.45), sx(splay * 0.55), sy(h * 0.45), framePaint)
 
-        // Cocked arm
+        fun drawInkBeam(x1: Float, y1: Float, x2: Float, y2: Float, thick: Float, wash: Int) {
+            val dx = x2 - x1
+            val dy = y2 - y1
+            val len = hypot(dx, dy).coerceAtLeast(1f)
+            val nx = (-dy / len) * (thick * 0.5f)
+            val ny = (dx / len) * (thick * 0.5f)
+            val p = Path().apply {
+                moveTo(x1 + nx, y1 + ny)
+                lineTo(x2 + nx, y2 + ny)
+                lineTo(x2 - nx, y2 - ny)
+                lineTo(x1 - nx, y1 - ny)
+                close()
+            }
+            val fillP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = wash; style = Paint.Style.FILL }
+            val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = inkColor; style = Paint.Style.STROKE; strokeWidth = 3.2f }
+            canvas.drawPath(p, fillP)
+            canvas.drawPath(p, strokeP)
+        }
+
+        drawInkBeam(sx(-splay), sy(baseBeamH * 0.5), px, py, 16f, frameWashColor)
+        drawInkBeam(sx(splay), sy(baseBeamH * 0.5), px, py, 16f, frameWashColor)
+        drawInkBeam(sx(-baseL * 0.56), sy(baseBeamH * 0.5), sx(baseL * 0.44), sy(baseBeamH * 0.5), 20f, frameWashColor)
+
         val theta = Math.toRadians(48.0)
         val alpha = Math.toRadians(-82.0)
         val tipWx = -l2 * sin(theta)
@@ -239,58 +265,34 @@ object BlueprintSharer {
         val cwPinWx = l1 * sin(theta)
         val cwPinWy = h + l1 * cos(theta)
 
-        val armPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = armColor
-            strokeWidth = 13f
-            strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawLine(sx(cwPinWx), sy(cwPinWy), sx(tipWx), sy(tipWy), armPaint)
+        drawInkBeam(sx(cwPinWx), sy(cwPinWy), sx(tipWx), sy(tipWy), 20f, armWashColor)
 
-        // Counterweight basket
+        // Counterweight hopper
         val cwCenterX = sx(cwPinWx)
         val cwCenterY = sy(cwPinWy - lcw)
-        val hangerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = armColor
-            strokeWidth = 5f
-        }
-        canvas.drawLine(sx(cwPinWx), sy(cwPinWy), cwCenterX, cwCenterY, hangerPaint)
+        canvas.drawLine(sx(cwPinWx), sy(cwPinWy), cwCenterX, cwCenterY, inkPaint)
 
-        val boxW = (l1 * 0.72 * scale).toFloat().coerceIn(48f, 120f)
-        val boxH = (l1 * 0.65 * scale).toFloat().coerceIn(44f, 110f)
+        val boxW = (l1 * 0.72 * scale).toFloat().coerceIn(50f, 120f)
+        val boxH = (l1 * 0.65 * scale).toFloat().coerceIn(46f, 110f)
         val cwRect = RectF(cwCenterX - boxW / 2f, cwCenterY - boxH * 0.35f, cwCenterX + boxW / 2f, cwCenterY + boxH * 0.65f)
-        val cwFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#3B2D18")
-            style = Paint.Style.FILL
-        }
-        val cwBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = armColor
-            style = Paint.Style.STROKE
-            strokeWidth = 4f
-        }
-        canvas.drawRoundRect(cwRect, 8f, 8f, cwFillPaint)
-        canvas.drawRoundRect(cwRect, 8f, 8f, cwBorderPaint)
+        val cwFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = armWashColor; style = Paint.Style.FILL }
+        val cwBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = inkColor; style = Paint.Style.STROKE; strokeWidth = 3.5f }
+        canvas.drawRoundRect(cwRect, 6f, 6f, cwFillPaint)
+        canvas.drawRoundRect(cwRect, 6f, 6f, cwBorderPaint)
 
         // Sling & projectile
         val projWx = tipWx - ls * sin(alpha)
         val projWy = tipWy - ls * cos(alpha)
-        val slingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = slingColor
-            strokeWidth = 4.5f
-        }
+        val slingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = slingColor; strokeWidth = 4f }
         canvas.drawLine(sx(tipWx), sy(tipWy), sx(projWx), sy(projWy), slingPaint)
 
-        val projPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = projColor
-            style = Paint.Style.FILL
-        }
+        val projPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = projColor; style = Paint.Style.FILL }
         canvas.drawCircle(sx(projWx), sy(projWy), 12f, projPaint)
+        canvas.drawCircle(sx(projWx), sy(projWy), 12f, cwBorderPaint)
 
-        // Pivot circles
-        val pivotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = inkColor }
-        canvas.drawCircle(px, py, 9f, pivotPaint)
-        canvas.drawCircle(sx(cwPinWx), sy(cwPinWy), 6f, pivotPaint)
+        canvas.drawCircle(px, py, 9f, inkPaint)
+        canvas.drawCircle(sx(cwPinWx), sy(cwPinWy), 6f, inkPaint)
 
-        // Dashed trajectory preview
         if (simulation.trajectoryPoints.size > 1) {
             val trajPath = Path()
             simulation.trajectoryPoints.forEachIndexed { idx, (tx, ty) ->
@@ -298,7 +300,7 @@ object BlueprintSharer {
             }
             val trajPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = projColor
-                setAlpha(150)
+                setAlpha(155)
                 style = Paint.Style.STROKE
                 strokeWidth = 4f
                 pathEffect = DashPathEffect(floatArrayOf(16f, 12f), 0f)
@@ -306,7 +308,6 @@ object BlueprintSharer {
             canvas.drawPath(trajPath, trajPaint)
         }
 
-        // Dimension annotations
         val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = inkColor
             textSize = 22f
@@ -314,16 +315,16 @@ object BlueprintSharer {
         }
         canvas.drawText("H ${TrebuchetCalculator.formatLength(h, units)}", sx(splay) + 28f, (groundY + py) * 0.5f, dimPaint)
         canvas.drawText("L₂ ${TrebuchetCalculator.formatLength(l2, units)}", (px + sx(tipWx)) * 0.5f - 60f, (py + sy(tipWy)) * 0.5f - 28f, dimPaint)
-        canvas.drawText("Base ${TrebuchetCalculator.formatLength(baseL, units)} × ${TrebuchetCalculator.formatLength(spec.baseWidthM, units)}", sx(0.0) - 140f, groundY + 34f, dimPaint)
+        canvas.drawText("Base ${TrebuchetCalculator.formatLength(baseL, units)} × ${TrebuchetCalculator.formatLength(spec.baseWidthM, units)}", sx(0.0) - 140f, groundY + 38f, dimPaint)
 
         // Bottom Spec Strip
-        val stripRect = RectF(48f, 830f, width - 48f, 956f)
+        val stripRect = RectF(82f, 830f, width - 48f, 956f)
         val stripFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#1D2E3C")
+            color = Color.parseColor("#10375E")
             style = Paint.Style.FILL
         }
-        canvas.drawRoundRect(stripRect, 14f, 14f, stripFill)
-        canvas.drawRoundRect(stripRect, 14f, 14f, borderPaint)
+        canvas.drawRoundRect(stripRect, 10f, 10f, stripFill)
+        canvas.drawRoundRect(stripRect, 10f, 10f, borderPaint)
 
         val cellLabels = listOf(
             "TOTAL ARM" to TrebuchetCalculator.formatLength(spec.totalArmM, units),
@@ -335,7 +336,7 @@ object BlueprintSharer {
             } else "—"
         )
         val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = mutedColor
+            color = mutedInk
             textSize = 18f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }

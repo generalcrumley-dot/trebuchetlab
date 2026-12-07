@@ -9,65 +9,65 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val LightColors = lightColorScheme(
-    primary = BlueprintSlate,
-    onPrimary = OnBlueprintSlate,
-    primaryContainer = BlueprintSlateContainer,
-    onPrimaryContainer = OnBlueprintSlateContainer,
-    secondary = BrassAmber,
-    onSecondary = OnBrassAmber,
-    secondaryContainer = BrassAmberContainer,
-    onSecondaryContainer = OnBrassAmberContainer,
-    tertiary = PatinaGreen,
-    onTertiary = OnPatinaGreen,
-    tertiaryContainer = PatinaGreenContainer,
-    onTertiaryContainer = OnPatinaGreenContainer,
-    background = VellumBackground,
-    onBackground = InkOnVellum,
-    surface = VellumSurface,
-    onSurface = InkOnVellum,
-    surfaceVariant = VellumSurfaceVariant,
-    onSurfaceVariant = MutedInk,
-    outline = DraftingOutline,
-    outlineVariant = DraftingOutlineVariant,
-    error = SiegeCrimson,
-    onError = OnSiegeCrimson,
-    errorContainer = SiegeCrimsonContainer,
-    onErrorContainer = OnSiegeCrimsonContainer
+private val BlueprintLightColors = lightColorScheme(
+    primary = BlueprintWhitePrimary,
+    onPrimary = OnBlueprintWhitePrimary,
+    primaryContainer = BlueprintSteelWash,
+    onPrimaryContainer = OnBlueprintSteelWash,
+    secondary = CyanChalkSecondary,
+    onSecondary = OnCyanChalkSecondary,
+    secondaryContainer = CyanWashContainer,
+    onSecondaryContainer = OnCyanWashContainer,
+    tertiary = IceBlueTertiary,
+    onTertiary = OnIceBlueTertiary,
+    tertiaryContainer = IceBlueWash,
+    onTertiaryContainer = OnIceBlueWash,
+    background = BlueprintNavyBg,
+    onBackground = DraftingWhiteInk,
+    surface = BlueprintSheetSurface,
+    onSurface = DraftingWhiteInk,
+    surfaceVariant = BlueprintPanelVariant,
+    onSurfaceVariant = MutedDraftingBlue,
+    outline = WhiteInkOutline,
+    outlineVariant = BlueprintGridRule,
+    error = BlueprintAlertCoral,
+    onError = OnBlueprintAlertCoral,
+    errorContainer = BlueprintAlertContainer,
+    onErrorContainer = OnBlueprintAlertContainer
 )
 
-private val DarkColors = darkColorScheme(
-    primary = MidnightCyan,
-    onPrimary = OnMidnightCyan,
-    primaryContainer = MidnightCyanContainer,
-    onPrimaryContainer = OnMidnightCyanContainer,
-    secondary = BurnishedGold,
-    onSecondary = OnBurnishedGold,
-    secondaryContainer = BurnishedGoldContainer,
-    onSecondaryContainer = OnBurnishedGoldContainer,
-    tertiary = MintVerdigris,
-    onTertiary = OnMintVerdigris,
-    tertiaryContainer = MintVerdigrisContainer,
-    onTertiaryContainer = OnMintVerdigrisContainer,
-    background = MidnightBackground,
-    onBackground = IvoryOnMidnight,
-    surface = MidnightSurface,
-    onSurface = IvoryOnMidnight,
-    surfaceVariant = MidnightSurfaceVariant,
-    onSurfaceVariant = MutedIvory,
-    outline = MidnightOutline,
-    outlineVariant = MidnightOutlineVariant,
-    error = CrimsonLight,
-    onError = OnCrimsonLight,
-    errorContainer = CrimsonDarkContainer,
-    onErrorContainer = OnCrimsonDarkContainer
+private val BlueprintDarkColors = darkColorScheme(
+    primary = BlueprintWhitePrimary,
+    onPrimary = OnBlueprintWhitePrimary,
+    primaryContainer = BlueprintSteelWash,
+    onPrimaryContainer = OnBlueprintSteelWash,
+    secondary = CyanChalkSecondary,
+    onSecondary = OnCyanChalkSecondary,
+    secondaryContainer = CyanWashContainer,
+    onSecondaryContainer = OnCyanWashContainer,
+    tertiary = IceBlueTertiary,
+    onTertiary = OnIceBlueTertiary,
+    tertiaryContainer = IceBlueWash,
+    onTertiaryContainer = OnIceBlueWash,
+    background = MidnightBlueprintBg,
+    onBackground = DraftingWhiteInk,
+    surface = MidnightBlueprintSheet,
+    onSurface = DraftingWhiteInk,
+    surfaceVariant = MidnightBlueprintVariant,
+    onSurfaceVariant = MutedDraftingBlue,
+    outline = WhiteInkOutline,
+    outlineVariant = MidnightGridRule,
+    error = BlueprintAlertCoral,
+    onError = OnBlueprintAlertCoral,
+    errorContainer = BlueprintAlertContainer,
+    onErrorContainer = OnBlueprintAlertContainer
 )
 
-private val TrebuchetShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+private val SketchShapes = Shapes(
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(18.dp)
 )
 
 @Composable
@@ -75,11 +75,11 @@ fun TrebuchetLabTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkColors else LightColors
+    val colorScheme = if (darkTheme) BlueprintDarkColors else BlueprintLightColors
     MaterialTheme(
         colorScheme = colorScheme,
         typography = TrebuchetTypography,
-        shapes = TrebuchetShapes,
+        shapes = SketchShapes,
         content = content
     )
 }

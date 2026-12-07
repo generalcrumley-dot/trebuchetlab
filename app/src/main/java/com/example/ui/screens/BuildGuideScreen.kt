@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,8 @@ import com.example.domain.model.CutListItem
 import com.example.domain.model.LaunchStatus
 import com.example.domain.model.UnitSystem
 import com.example.ui.TrebuchetUiState
+import com.example.ui.components.SketchDashedRule
+import com.example.ui.components.SketchSheet
 import com.example.ui.theme.JetBrainsMonoFamily
 
 @Composable
@@ -76,89 +79,97 @@ fun BuildGuideScreen(
                 modifier = Modifier.widthIn(max = 740.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Editorial Workshop Cover Card with Gradient Scrim & Live Spec Strip
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                // Sketched Portfolio Folio Cover Card with Pen-and-Ink Artwork
+                SketchSheet(
+                    cornerRadius = 14.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(196.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_sketch_hero),
+                            contentDescription = "Leonardo da Vinci style pen-and-ink trebuchet sketch",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(190.dp)
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color(0xFF071D34).copy(alpha = 0.84f)
+                                        ),
+                                        startY = 90f
+                                    )
+                                )
+                        )
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_workshop_hero),
-                                contentDescription = "Model trebuchet workshop blueprint",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color.Transparent,
-                                                Color.Black.copy(alpha = 0.78f)
-                                            ),
-                                            startY = 80f
-                                        )
-                                    )
-                            )
-                            Column(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondary,
+                                shape = RoundedCornerShape(6.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.35f))
                             ) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.secondary,
-                                    shape = RoundedCornerShape(6.dp)
-                                ) {
-                                    Text(
-                                        text = "${spec.profile.displayName.uppercase()}  •  ${String.format("%.2f", spec.armRatio)}:1 RATIO",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSecondary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                    )
-                                }
                                 Text(
-                                    text = "Hinged-Counterweight Build Plans",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = Color.White
+                                    text = "${spec.profile.displayName.uppercase()}  •  ${String.format("%.2f", spec.armRatio)}:1 RATIO",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
+                            Text(
+                                text = "Hinged-Counterweight Field Plans",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color(0xFFFAF4E6)
+                            )
                         }
+                    }
 
-                        // Scaled summary strip
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
-                        ) {
-                            PlanSummaryCell(
-                                label = "ARM SPAN",
-                                value = TrebuchetCalculator.formatLength(spec.totalArmM, units),
-                                modifier = Modifier.weight(1f)
-                            )
-                            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            PlanSummaryCell(
-                                label = "COUNTERWEIGHT",
-                                value = TrebuchetCalculator.formatMass(spec.cwMassKg, units),
-                                modifier = Modifier.weight(1f)
-                            )
-                            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            PlanSummaryCell(
-                                label = "EST. RANGE",
-                                value = if (sim.status == LaunchStatus.SUCCESS || sim.status == LaunchStatus.GEOMETRY_COLLISION) {
-                                    TrebuchetCalculator.formatRange(sim.rangeM, units)
-                                } else "—",
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                    HorizontalDivider(
+                        thickness = 1.5.dp,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+
+                    // Scaled summary strip
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
+                    ) {
+                        PlanSummaryCell(
+                            label = "ARM SPAN",
+                            value = TrebuchetCalculator.formatLength(spec.totalArmM, units),
+                            modifier = Modifier.weight(1f)
+                        )
+                        VerticalDivider(
+                            thickness = 1.2.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        PlanSummaryCell(
+                            label = "COUNTERWEIGHT",
+                            value = TrebuchetCalculator.formatMass(spec.cwMassKg, units),
+                            modifier = Modifier.weight(1f)
+                        )
+                        VerticalDivider(
+                            thickness = 1.2.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        PlanSummaryCell(
+                            label = "EST. RANGE",
+                            value = if (sim.status == LaunchStatus.SUCCESS || sim.status == LaunchStatus.GEOMETRY_COLLISION) {
+                                TrebuchetCalculator.formatRange(sim.rangeM, units)
+                            } else "—",
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
 
@@ -179,10 +190,7 @@ fun BuildGuideScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.weight(1f)
-                    )
+                    SketchDashedRule(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -226,10 +234,7 @@ fun BuildGuideScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            modifier = Modifier.weight(1f)
-                        )
+                        SketchDashedRule(modifier = Modifier.weight(1f))
                     }
                     Spacer(Modifier.size(8.dp))
                     Text(
@@ -244,8 +249,8 @@ fun BuildGuideScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
+                        .height(7.dp)
+                        .clip(RoundedCornerShape(4.dp))
                 )
             }
         }
@@ -301,15 +306,20 @@ private fun CutListRowCard(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    SketchSheet(
         onClick = onToggle,
-        shape = RoundedCornerShape(14.dp),
-        color = if (checked) {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        cornerRadius = 11.dp,
+        shadowOffset = if (checked) 1.dp else 2.5.dp,
+        containerColor = if (checked) {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
         } else {
             MaterialTheme.colorScheme.surface
         },
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        borderColor = if (checked) {
+            MaterialTheme.colorScheme.outlineVariant
+        } else {
+            MaterialTheme.colorScheme.outline
+        },
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (checked) 0.72f else 1f)
@@ -342,7 +352,8 @@ private fun CutListRowCard(
                     )
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(6.dp)
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                     ) {
                         Text(
                             text = "QTY ${item.quantity}",
@@ -353,9 +364,9 @@ private fun CutListRowCard(
                     }
                 }
                 Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                     shape = RoundedCornerShape(6.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
                 ) {
                     val dims = "${TrebuchetCalculator.formatLength(item.lengthM, units)} × " +
                         "${TrebuchetCalculator.formatSmallLength(item.widthM, units)} × " +
@@ -384,22 +395,20 @@ private fun BuildStepCard(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    SketchSheet(
         onClick = onToggle,
-        shape = RoundedCornerShape(16.dp),
-        color = if (checked) {
-            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
+        cornerRadius = 12.dp,
+        shadowOffset = if (checked) 1.dp else 2.5.dp,
+        containerColor = if (checked) {
+            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f)
         } else {
             MaterialTheme.colorScheme.surface
         },
-        border = BorderStroke(
-            1.dp,
-            if (checked) {
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            }
-        ),
+        borderColor = if (checked) {
+            MaterialTheme.colorScheme.tertiary
+        } else {
+            MaterialTheme.colorScheme.outline
+        },
         modifier = modifier
             .fillMaxWidth()
             .testTag("build_step_${step.stepNumber}")
@@ -419,7 +428,8 @@ private fun BuildStepCard(
                     } else {
                         MaterialTheme.colorScheme.primary
                     },
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(7.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Text(
                         text = String.format("%02d", step.stepNumber),
@@ -447,9 +457,9 @@ private fun BuildStepCard(
             }
 
             Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(8.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f)),
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                shape = RoundedCornerShape(7.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -467,8 +477,9 @@ private fun BuildStepCard(
             )
 
             Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(7.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(

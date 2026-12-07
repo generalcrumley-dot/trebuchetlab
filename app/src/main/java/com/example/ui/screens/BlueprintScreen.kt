@@ -1,11 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +49,7 @@ import com.example.domain.calculator.TrebuchetCalculator
 import com.example.domain.model.LaunchStatus
 import com.example.domain.model.ScalePreset
 import com.example.ui.TrebuchetUiState
+import com.example.ui.components.SketchSheet
 import com.example.ui.components.TrebuchetBlueprintCanvas
 import com.example.ui.theme.JetBrainsMonoFamily
 import kotlin.math.roundToInt
@@ -85,7 +85,7 @@ fun BlueprintScreen(
                 modifier = Modifier.widthIn(max = 740.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Live CAD blueprint & firing simulation canvas
+                // Live hand-inked parchment sketch canvas
                 TrebuchetBlueprintCanvas(
                     spec = spec,
                     simulation = sim,
@@ -94,10 +94,8 @@ fun BlueprintScreen(
                 )
 
                 // Simulation Controller Deck
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                SketchSheet(
+                    cornerRadius = 12.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -112,7 +110,8 @@ fun BlueprintScreen(
                             Button(
                                 onClick = onTogglePlay,
                                 enabled = sim.frames.isNotEmpty(),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.secondary,
                                     contentColor = MaterialTheme.colorScheme.onSecondary
@@ -136,7 +135,8 @@ fun BlueprintScreen(
 
                             FilledTonalButton(
                                 onClick = onResetPlayback,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .height(48.dp)
                                     .testTag("reset_simulation_button")
@@ -188,64 +188,67 @@ fun BlueprintScreen(
 
                 // Unified Telemetry Instrumentation Panel
                 val canLaunch = sim.status == LaunchStatus.SUCCESS || sim.status == LaunchStatus.GEOMETRY_COLLISION
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                SketchSheet(
+                    cornerRadius = 12.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
-                        ) {
-                            TelemetryCell(
-                                label = "EST. THROW RANGE",
-                                value = if (canLaunch) TrebuchetCalculator.formatRange(sim.rangeM, units) else "—",
-                                subLabel = if (canLaunch) "Apex ${TrebuchetCalculator.formatRange(sim.maxHeightM, units)}" else "No launch",
-                                accentColor = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.weight(1f)
-                            )
-                            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            TelemetryCell(
-                                label = "LAUNCH VELOCITY",
-                                value = if (sim.launchSpeedMps > 0.0) TrebuchetCalculator.formatSpeed(sim.launchSpeedMps, units) else "—",
-                                subLabel = if (sim.peakArmRpm > 0.0) "${String.format("%.0f", sim.peakArmRpm)} RPM peak" else "—",
-                                accentColor = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
-                        ) {
-                            TelemetryCell(
-                                label = "RELEASE ANGLE",
-                                value = if (sim.launchSpeedMps > 0.0) String.format("%.1f°", sim.launchAngleDeg) else "—",
-                                subLabel = "Pin ${spec.releasePinAngleDeg.toInt()}° (Opt ${sim.optimalPinAngleDeg.toInt()}°)",
-                                accentColor = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.weight(1f)
-                            )
-                            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            TelemetryCell(
-                                label = "ENERGY TRANSFER",
-                                value = if (sim.efficiencyPercent > 0.0) String.format("%.0f%%", sim.efficiencyPercent) else "—",
-                                subLabel = if (sim.flightTimeSec > 0.0) String.format("%.2fs hang time", sim.flightTimeSec) else "—",
-                                accentColor = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
+                    ) {
+                        TelemetryCell(
+                            label = "EST. THROW RANGE",
+                            value = if (canLaunch) TrebuchetCalculator.formatRange(sim.rangeM, units) else "—",
+                            subLabel = if (canLaunch) "Apex ${TrebuchetCalculator.formatRange(sim.maxHeightM, units)}" else "No launch",
+                            accentColor = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        VerticalDivider(
+                            thickness = 1.2.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        TelemetryCell(
+                            label = "LAUNCH VELOCITY",
+                            value = if (sim.launchSpeedMps > 0.0) TrebuchetCalculator.formatSpeed(sim.launchSpeedMps, units) else "—",
+                            subLabel = if (sim.peakArmRpm > 0.0) "${String.format("%.0f", sim.peakArmRpm)} RPM peak" else "—",
+                            accentColor = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    HorizontalDivider(
+                        thickness = 1.2.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
+                    ) {
+                        TelemetryCell(
+                            label = "RELEASE ANGLE",
+                            value = if (sim.launchSpeedMps > 0.0) String.format("%.1f°", sim.launchAngleDeg) else "—",
+                            subLabel = "Pin ${spec.releasePinAngleDeg.toInt()}° (Opt ${sim.optimalPinAngleDeg.toInt()}°)",
+                            accentColor = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        VerticalDivider(
+                            thickness = 1.2.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        TelemetryCell(
+                            label = "ENERGY TRANSFER",
+                            value = if (sim.efficiencyPercent > 0.0) String.format("%.0f%%", sim.efficiencyPercent) else "—",
+                            subLabel = if (sim.flightTimeSec > 0.0) String.format("%.2fs hang time", sim.flightTimeSec) else "—",
+                            accentColor = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
 
                 // Quick Master Scaler Card
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                SketchSheet(
+                    cornerRadius = 12.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -267,8 +270,8 @@ fun BlueprintScreen(
                         // Segmented Scale Preset Selector
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outline),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -281,10 +284,11 @@ fun BlueprintScreen(
                                     val isCurrent = kotlin.math.abs(spec.totalArmM - preset.totalArmM) < 0.02
                                     Surface(
                                         color = if (isCurrent) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                        shape = RoundedCornerShape(9.dp),
+                                        shape = RoundedCornerShape(7.dp),
+                                        border = if (isCurrent) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(9.dp))
+                                            .clip(RoundedCornerShape(7.dp))
                                             .clickable { onSelectPreset(preset) }
                                             .testTag("preset_${preset.name.lowercase()}")
                                     ) {
@@ -329,7 +333,8 @@ fun BlueprintScreen(
                                 )
                                 Surface(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = RoundedCornerShape(6.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                                 ) {
                                     Text(
                                         text = TrebuchetCalculator.formatLength(spec.totalArmM, units),
@@ -356,15 +361,15 @@ fun BlueprintScreen(
 
                         // Live derived key specs strip
                         Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                                    .height(IntrinsicSize.Min),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 MiniSpecReadout(
@@ -399,7 +404,8 @@ fun BlueprintScreen(
                         ) {
                             OutlinedButton(
                                 onClick = onOpenCalculator,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
@@ -416,7 +422,8 @@ fun BlueprintScreen(
 
                             FilledTonalButton(
                                 onClick = onShareBlueprint,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
@@ -436,10 +443,11 @@ fun BlueprintScreen(
 
                 // Diagnostics banner
                 if (sim.warnings.isEmpty() && sim.status == LaunchStatus.SUCCESS) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+                    SketchSheet(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        borderColor = MaterialTheme.colorScheme.tertiary,
+                        cornerRadius = 11.dp,
+                        shadowOffset = 2.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -461,21 +469,19 @@ fun BlueprintScreen(
                     }
                 } else {
                     sim.warnings.forEach { warning ->
-                        Surface(
-                            color = if (warning.isCritical) {
+                        SketchSheet(
+                            containerColor = if (warning.isCritical) {
                                 MaterialTheme.colorScheme.errorContainer
                             } else {
                                 MaterialTheme.colorScheme.secondaryContainer
                             },
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                if (warning.isCritical) {
-                                    MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
-                                } else {
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
-                                }
-                            ),
+                            borderColor = if (warning.isCritical) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.secondary
+                            },
+                            cornerRadius = 11.dp,
+                            shadowOffset = 2.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
