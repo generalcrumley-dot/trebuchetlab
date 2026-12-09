@@ -9,7 +9,7 @@
   <title>Trebuchet Lab — Blueprint Trebuchet Calculator &amp; Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b2a4a;
@@ -27,9 +27,9 @@
       --verdigris-wash: #174d73;
       --sanguine: #ffb4ab;
       --sanguine-wash: #6b2226;
-      --sketch-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-      --body-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-      --mono-font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --sketch-font: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
+      --body-font: 'Lora', 'Georgia', 'Times New Roman', serif;
+      --mono-font: 'Lora', 'Georgia', 'Times New Roman', serif;
       --radius: 11px;
     }
 
@@ -48,6 +48,7 @@
       background-size: 24px 24px;
       color: var(--ink);
       font-family: var(--body-font);
+      font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       min-height: 100%;
     }
@@ -859,7 +860,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>Trebuchet Lab</h1>
-        <div class="brand-sub" id="topbarSub">24.00 in • Classic 4:1</div>
+        <div class="brand-sub" id="topbarSub">24 in • Classic 4:1</div>
       </div>
       <div class="topbar-actions">
         <button type="button" class="pill-btn synced" id="topSyncBtn">Synced</button>
@@ -943,22 +944,22 @@
           <div class="segmented" id="presetBar">
             <button type="button" class="seg-btn" data-preset="DESKTOP">
               <span class="seg-title">Desktop</span>
-              <span class="seg-sub" id="presetSubDesktop">12.00 in</span>
+              <span class="seg-sub" id="presetSubDesktop">12 in</span>
             </button>
             <button type="button" class="seg-btn active" data-preset="TABLETOP">
               <span class="seg-title">Tabletop</span>
-              <span class="seg-sub" id="presetSubTabletop">24.00 in</span>
+              <span class="seg-sub" id="presetSubTabletop">24 in</span>
             </button>
             <button type="button" class="seg-btn" data-preset="YARD_MODEL">
               <span class="seg-title">Yard</span>
-              <span class="seg-sub" id="presetSubYard">48.00 in</span>
+              <span class="seg-sub" id="presetSubYard">48 in</span>
             </button>
           </div>
 
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
               <strong style="font-size: 0.88rem;">Total Arm Length</strong>
-              <span class="sym-tag" id="quickArmLabel">24.00 in</span>
+              <span class="sym-tag" id="quickArmLabel">24 in</span>
             </div>
             <input type="range" id="quickArmSlider" min="0.20" max="2.20" step="0.01" value="0.6096">
           </div>
@@ -1045,7 +1046,6 @@
         <h2>Lumber &amp; Hardware Cut List</h2>
         <div class="dashed-rule"></div>
       </div>
-      <p id="measurementNote" style="font-size:0.82rem; color:var(--graphite); margin:0 0 8px;">Inch dimensions are rounded to the nearest ¼ in for display; dimensions below ¼ in retain decimal precision. Verify actual dimensions and fit before cutting.</p>
       <div id="cutListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
       <div class="section-head">
@@ -1191,38 +1191,78 @@
         };
       }
 
-      function formatQuarterInches(m) {
-        var inches = m / 0.0254;
-        var abs = Math.abs(inches);
-        if (abs > 0 && abs < 0.25) return (inches < 0 ? '−' : '') + abs.toFixed(2) + ' in';
-        var quarters = Math.round(abs * 4);
-        var whole = Math.floor(quarters / 4);
-        var fraction = ['', '¼', '½', '¾'][quarters % 4];
-        return (inches < 0 && quarters ? '−' : '') + (whole ? String(whole) : (fraction ? '' : '0')) + (whole && fraction ? ' ' : '') + fraction + ' in';
+      function gcd(a, b) {
+        var x = Math.abs(a), y = Math.abs(b);
+        while (y !== 0) {
+          var t = x % y;
+          x = y;
+          y = t;
+        }
+        return x === 0 ? 1 : x;
+      }
+
+      function formatMixedFraction(val, maxDenom) {
+        if (!isFinite(val)) return '—';
+        var d = maxDenom || 16;
+        var sign = val < 0 ? '-' : '';
+        var absVal = Math.abs(val);
+        var ticks = Math.round(absVal * d);
+        if (ticks === 0 && absVal > 0) ticks = 1;
+        var whole = Math.floor(ticks / d);
+        var rem = ticks % d;
+        if (rem === 0) return sign + whole;
+        var g = gcd(rem, d);
+        var num = rem / g;
+        var den = d / g;
+        return whole === 0 ? (sign + num + '/' + den) : (sign + whole + ' ' + num + '/' + den);
+      }
+
+      function parseFractionOrDouble(raw) {
+        var cleaned = String(raw || '').trim();
+        if (!cleaned) return NaN;
+        var mixed = cleaned.match(/^(\d+)\s*[-\s]\s*(\d+)\s*\/\s*(\d+)$/);
+        if (mixed) {
+          var w = parseFloat(mixed[1]);
+          var n = parseFloat(mixed[2]);
+          var d = parseFloat(mixed[3]);
+          if (d > 0) return w + n / d;
+        }
+        var frac = cleaned.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (frac) {
+          var nf = parseFloat(frac[1]);
+          var df = parseFloat(frac[2]);
+          if (df > 0) return nf / df;
+        }
+        return parseFloat(cleaned.replace(',', '.'));
+      }
+
+      function formatParamDisplay(key, val, unit) {
+        if (key === 'RELEASE_PIN_ANGLE') return String(Math.round(val));
+        return formatMixedFraction(val, 4);
       }
 
       function formatLength(m, unit) {
-        return unit === 'METRIC' ? (m * 100.0).toFixed(1) + ' cm' : formatQuarterInches(m);
+        return unit === 'METRIC' ? formatMixedFraction(m * 100.0, 4) + ' cm' : formatMixedFraction(m * 39.3700787, 4) + ' in';
       }
 
       function formatSmallLength(m, unit) {
-        return unit === 'METRIC' ? (m * 1000.0).toFixed(0) + ' mm' : formatQuarterInches(m);
+        return unit === 'METRIC' ? formatMixedFraction(m * 1000.0, 4) + ' mm' : formatMixedFraction(m * 39.3700787, 4) + ' in';
       }
 
       function formatMass(kg, unit) {
         if (unit === 'METRIC') {
-          return kg < 1.0 ? (kg * 1000.0).toFixed(0) + ' g' : kg.toFixed(2) + ' kg';
+          return kg < 1.0 ? formatMixedFraction(kg * 1000.0, 4) + ' g' : formatMixedFraction(kg, 4) + ' kg';
         }
         var lb = kg * 2.20462262;
-        return lb < 1.0 ? (lb * 16.0).toFixed(1) + ' oz' : lb.toFixed(2) + ' lb';
+        return lb < 1.0 ? formatMixedFraction(lb * 16.0, 4) + ' oz' : formatMixedFraction(lb, 4) + ' lb';
       }
 
       function formatRange(m, unit) {
-        return unit === 'METRIC' ? m.toFixed(1) + ' m' : (m * 3.2808399).toFixed(1) + ' ft';
+        return unit === 'METRIC' ? formatMixedFraction(m, 4) + ' m' : formatMixedFraction(m * 3.2808399, 4) + ' ft';
       }
 
       function formatSpeed(mps, unit) {
-        return unit === 'METRIC' ? mps.toFixed(1) + ' m/s' : (mps * 3.2808399).toFixed(1) + ' ft/s';
+        return unit === 'METRIC' ? formatMixedFraction(mps, 4) + ' m/s' : formatMixedFraction(mps * 3.2808399, 4) + ' ft/s';
       }
 
       function solve3x3(a00, a01, a02, a10, a11, a12, a20, a21, a22, b0, b1, b2) {
@@ -1933,7 +1973,7 @@
         drawSketchLine(ctx, dimX, pivotY, dimX, groundY, prussian, 1.3, 2);
         ctx.save();
         ctx.fillStyle = ink;
-        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.font = 'bold 11px "Lora", Georgia, serif';
         ctx.translate(dimX - 4, (pivotY + groundY) / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = 'center';
@@ -2065,7 +2105,7 @@
           html += '<div class="section-head"><div class="diamond"></div><h2>' + grp.title + '</h2><div class="dashed-rule"></div></div>';
           PARAMS.filter(function (pm) { return pm.group === grp.key; }).forEach(function (pm) {
             var val = paramToDisplay(pm.key, spec, sim);
-            var formatted = paramUnitSuffix(pm.key) === 'in' ? (Math.round(val * 4) / 4).toFixed(2) : (pm.key === 'RELEASE_PIN_ANGLE' ? val.toFixed(0) : (val >= 10 ? val.toFixed(1) : val.toFixed(2)));
+            var formatted = formatParamDisplay(pm.key, val, state.unit);
             var isDriver = state.lastDriver === pm.key;
             var badge = isDriver
               ? '<span class="status-badge driver">DRIVER</span>'
@@ -2077,7 +2117,7 @@
               '</div>' +
               '<div class="param-controls">' +
                 '<button type="button" class="step-btn" data-step="-1" data-param="' + pm.key + '" aria-label="Decrease ' + pm.label + '">−</button>' +
-                '<div class="input-wrap"><input type="number" step="' + (paramUnitSuffix(pm.key) === 'in' ? '0.25' : 'any') + '" inputmode="decimal" data-param-input="' + pm.key + '" value="' + formatted + '"><span class="unit-suffix">' + paramUnitSuffix(pm.key) + '</span></div>' +
+                '<div class="input-wrap"><input type="text" inputmode="text" data-param-input="' + pm.key + '" value="' + formatted + '"><span class="unit-suffix">' + paramUnitSuffix(pm.key) + '</span></div>' +
                 '<button type="button" class="step-btn" data-step="1" data-param="' + pm.key + '" aria-label="Increase ' + pm.label + '">+</button>' +
               '</div>' +
             '</div>';
@@ -2097,7 +2137,7 @@
             var cur = paramToDisplay(key, state.spec, state.sim);
             var next = key === 'RELEASE_PIN_ANGLE'
               ? clamp(cur + dir * 2, 15, 65)
-              : (paramUnitSuffix(key) === 'in' ? Math.max((Math.round(cur * 4) + dir) / 4, 0.25) : Math.max(cur * (dir > 0 ? 1.08 : 0.92), 0.1));
+              : Math.max(cur * (dir > 0 ? 1.08 : 0.92), 0.1);
             updateParam(key, displayToSi(key, next));
           });
         });
@@ -2105,8 +2145,12 @@
         container.querySelectorAll('[data-param-input]').forEach(function (inp) {
           function commit() {
             var key = inp.getAttribute('data-param-input');
-            var v = parseFloat(String(inp.value).replace(',', '.'));
-            if (!isNaN(v) && v > 0) updateParam(key, displayToSi(key, v));
+            var v = parseFractionOrDouble(inp.value);
+            if (!isNaN(v) && v > 0) {
+              updateParam(key, displayToSi(key, v));
+            } else {
+              inp.value = formatParamDisplay(key, paramToDisplay(key, state.spec, state.sim), state.unit);
+            }
           }
           inp.addEventListener('change', commit);
           inp.addEventListener('keydown', function (e) {
@@ -2135,7 +2179,6 @@
         var canLaunch = sim.status === 'SUCCESS' || sim.status === 'GEOMETRY_COLLISION';
         document.getElementById('guideRange').textContent = canLaunch ? formatRange(sim.rangeM, u) : '—';
 
-        document.getElementById('measurementNote').hidden = u !== 'IMPERIAL';
         var cuts = generateCutList(spec);
         var cutEl = document.getElementById('cutListContainer');
         cutEl.innerHTML = cuts.map(function (c) {

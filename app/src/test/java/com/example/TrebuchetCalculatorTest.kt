@@ -102,4 +102,17 @@ class TrebuchetCalculatorTest {
         val backToM = TrebuchetCalculator.displayValueToSi(TrebuchetParam.TOTAL_ARM, inches, UnitSystem.IMPERIAL)
         assertEquals(spec.totalArmM, backToM, 1e-6)
     }
+
+    @Test
+    fun `fractional measurements format and parse cleanly`() {
+        assertEquals("24", TrebuchetCalculator.formatMixedFraction(24.0, 4))
+        assertEquals("4 3/4", TrebuchetCalculator.formatMixedFraction(4.8, 4))
+        assertEquals("1/4", TrebuchetCalculator.formatMixedFraction(0.35, 4))
+        assertEquals("24 in", TrebuchetCalculator.formatLength(0.6096, UnitSystem.IMPERIAL))
+        assertEquals("4 3/4 in", TrebuchetCalculator.formatLength(0.6096 / 5.0, UnitSystem.IMPERIAL))
+        assertEquals(4.75, TrebuchetCalculator.parseFractionOrDouble("4 3/4")!!, 1e-6)
+        assertEquals(4.75, TrebuchetCalculator.parseFractionOrDouble("4-3/4")!!, 1e-6)
+        assertEquals(0.25, TrebuchetCalculator.parseFractionOrDouble("1/4")!!, 1e-6)
+        assertEquals(24.5, TrebuchetCalculator.parseFractionOrDouble("24.5")!!, 1e-6)
+    }
 }

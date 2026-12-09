@@ -50,8 +50,8 @@ import com.example.domain.model.SimulationFrame
 import com.example.domain.model.SimulationResult
 import com.example.domain.model.TrebuchetSpec
 import com.example.domain.model.UnitSystem
-import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.SketchHandFamily
+import com.example.ui.theme.LoraSerifFamily
+import com.example.ui.theme.PlayfairSerifFamily
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
@@ -200,7 +200,7 @@ fun TrebuchetBlueprintCanvas(
                             Text(
                                 text = mode.label,
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFamily = SketchHandFamily,
+                                    fontFamily = PlayfairSerifFamily,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                 ),
                                 color = if (selected) {
@@ -580,9 +580,10 @@ private fun DrawScope.drawSketchedMachineView(
     // Hand-lettered Sketch Dimension Callouts at rest
     if (frame == null || frame.timeSec < 0.01) {
         val textStyle = TextStyle(
-            fontFamily = JetBrainsMonoFamily,
+            fontFamily = LoraSerifFamily,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum",
             color = labelColor
         )
         val dimX = toScreen(splay + baseL * 0.17, 0.0).x
@@ -764,9 +765,10 @@ private fun DrawScope.drawSketchedTrajectoryView(
             )
             drawCircle(color = slingInk, radius = 3.dp.toPx(), center = apexScreen)
             val style = TextStyle(
-                fontFamily = JetBrainsMonoFamily,
+                fontFamily = LoraSerifFamily,
                 fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
                 color = labelColor
             )
             drawSketchCalloutBadge(
@@ -784,9 +786,10 @@ private fun DrawScope.drawSketchedTrajectoryView(
         drawCircle(color = projectileInk.copy(alpha = 0.2f), radius = 9.dp.toPx(), center = landPt)
         drawCircle(color = projectileInk, radius = 4.5.dp.toPx(), center = landPt)
         val rangeStyle = TextStyle(
-            fontFamily = JetBrainsMonoFamily,
+            fontFamily = LoraSerifFamily,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
+            fontFeatureSettings = "tnum",
             color = projectileInk
         )
         drawSketchCalloutBadge(

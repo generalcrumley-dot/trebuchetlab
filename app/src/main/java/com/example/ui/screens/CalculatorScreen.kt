@@ -62,7 +62,7 @@ import com.example.domain.model.TrebuchetSpec
 import com.example.ui.TrebuchetUiState
 import com.example.ui.components.SketchSectionHeader
 import com.example.ui.components.SketchSheet
-import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LoraSerifFamily
 
 @Composable
 fun CalculatorScreen(
@@ -265,6 +265,7 @@ fun CalculatorScreen(
                                 units = units,
                                 currentRangeM = sim.rangeM
                             ),
+                            units = units,
                             unitSuffix = TrebuchetCalculator.displayUnitSuffix(param, units),
                             ratioFormula = ratioFormula,
                             isDriver = isDriver,
@@ -304,6 +305,7 @@ fun CalculatorScreen(
 private fun LinkedParameterCard(
     param: TrebuchetParam,
     displayValue: Double,
+    units: com.example.domain.model.UnitSystem,
     unitSuffix: String,
     ratioFormula: String,
     isDriver: Boolean,
@@ -311,13 +313,8 @@ private fun LinkedParameterCard(
     onCommitValue: (Double) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
-    val formattedValue = remember(displayValue, param) {
-        when {
-            param == TrebuchetParam.RELEASE_PIN_ANGLE -> String.format("%.0f", displayValue)
-            displayValue >= 100.0 -> String.format("%.1f", displayValue)
-            displayValue >= 10.0 -> String.format("%.1f", displayValue)
-            else -> String.format("%.2f", displayValue)
-        }
+    val formattedValue = remember(displayValue, param, units) {
+        TrebuchetCalculator.formatParamDisplay(param, displayValue, units)
     }
 
     var textValue by remember { mutableStateOf(formattedValue) }
@@ -330,7 +327,7 @@ private fun LinkedParameterCard(
     }
 
     fun commitText() {
-        val parsed = textValue.replace(",", ".").toDoubleOrNull()
+        val parsed = TrebuchetCalculator.parseFractionOrDouble(textValue)
         if (parsed != null && parsed > 0.0) {
             onCommitValue(parsed)
         } else {
@@ -469,7 +466,7 @@ private fun LinkedParameterCard(
                         }
                     } else null,
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal,
+                        keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
@@ -479,8 +476,9 @@ private fun LinkedParameterCard(
                         }
                     ),
                     textStyle = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = JetBrainsMonoFamily,
-                        fontWeight = FontWeight.Bold
+                        fontFamily = LoraSerifFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontFeatureSettings = "tnum"
                     ),
                     modifier = Modifier
                         .weight(1f)

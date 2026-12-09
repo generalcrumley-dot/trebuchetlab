@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.domain.calculator.TrebuchetCalculator
 import com.example.domain.model.LaunchStatus
@@ -51,7 +52,7 @@ import com.example.domain.model.ScalePreset
 import com.example.ui.TrebuchetUiState
 import com.example.ui.components.SketchSheet
 import com.example.ui.components.TrebuchetBlueprintCanvas
-import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LoraSerifFamily
 import kotlin.math.roundToInt
 
 @Composable
@@ -339,8 +340,9 @@ fun BlueprintScreen(
                                     Text(
                                         text = TrebuchetCalculator.formatLength(spec.totalArmM, units),
                                         style = MaterialTheme.typography.labelMedium.copy(
-                                            fontFamily = JetBrainsMonoFamily,
-                                            fontWeight = FontWeight.Bold
+                                            fontFamily = LoraSerifFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFeatureSettings = "tnum"
                                         ),
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -549,8 +551,9 @@ private fun TelemetryCell(
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall.copy(
-                fontFamily = JetBrainsMonoFamily,
-                fontWeight = FontWeight.Bold
+                fontFamily = LoraSerifFamily,
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum"
             ),
             color = accentColor
         )
@@ -581,9 +584,11 @@ private fun MiniSpecReadout(
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium.copy(
-                fontFamily = JetBrainsMonoFamily,
-                fontWeight = FontWeight.Bold
+                fontFamily = LoraSerifFamily,
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum"
             ),
+            textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
     }

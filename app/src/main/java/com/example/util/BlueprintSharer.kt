@@ -178,7 +178,7 @@ object BlueprintSharer {
         val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = sepiaInkColor
             textSize = 22f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         canvas.drawText("TREBUCHET LAB  •  FIELD SKETCH & PLANS", 88f, 78f, titlePaint)
         canvas.drawText(
@@ -311,7 +311,7 @@ object BlueprintSharer {
         val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = inkColor
             textSize = 22f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         canvas.drawText("H ${TrebuchetCalculator.formatLength(h, units)}", sx(splay) + 28f, (groundY + py) * 0.5f, dimPaint)
         canvas.drawText("L₂ ${TrebuchetCalculator.formatLength(l2, units)}", (px + sx(tipWx)) * 0.5f - 60f, (py + sy(tipWy)) * 0.5f - 28f, dimPaint)
@@ -338,17 +338,24 @@ object BlueprintSharer {
         val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = mutedInk
             textSize = 18f
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = inkColor
             textSize = 24f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         val cellWidth = (stripRect.width() - 48f) / cellLabels.size
         cellLabels.forEachIndexed { idx, (label, value) ->
             val cx = stripRect.left + 28f + idx * cellWidth
             canvas.drawText(label, cx, stripRect.top + 44f, labelPaint)
+            val maxTextW = cellWidth - 20f
+            var fittedSize = 23f
+            valuePaint.textSize = fittedSize
+            while (fittedSize > 14f && valuePaint.measureText(value) > maxTextW) {
+                fittedSize -= 1f
+                valuePaint.textSize = fittedSize
+            }
             canvas.drawText(value, cx, stripRect.top + 88f, valuePaint)
         }
 

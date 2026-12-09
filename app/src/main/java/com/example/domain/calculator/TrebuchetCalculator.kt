@@ -287,32 +287,88 @@ object TrebuchetCalculator {
         )
     }
 
+    fun formatMixedFraction(value: Double, maxDenom: Int = 16): String {
+        if (value.isNaN() || value.isInfinite()) return "—"
+        val sign = if (value < 0.0) "-" else ""
+        val absVal = kotlin.math.abs(value)
+        var totalTicks = kotlin.math.round(absVal * maxDenom).toLong()
+        if (totalTicks == 0L && absVal > 0.0) {
+            totalTicks = 1L
+        }
+        val whole = totalTicks / maxDenom
+        val rem = totalTicks % maxDenom
+        if (rem == 0L) return "$sign$whole"
+        val g = gcd(rem, maxDenom.toLong())
+        val num = rem / g
+        val den = maxDenom / g
+        return if (whole == 0L) "$sign$num/$den" else "$sign$whole $num/$den"
+    }
+
+    private fun gcd(a: Long, b: Long): Long {
+        var x = a
+        var y = b
+        while (y != 0L) {
+            val t = x % y
+            x = y
+            y = t
+        }
+        return if (x == 0L) 1L else x
+    }
+
+    fun parseFractionOrDouble(raw: String): Double? {
+        val cleaned = raw.trim()
+        if (cleaned.isEmpty()) return null
+        val mixedMatch = Regex("""^\s*(\d+)\s*[-\s]\s*(\d+)\s*/\s*(\d+)\s*$""").matchEntire(cleaned)
+        if (mixedMatch != null) {
+            val whole = mixedMatch.groupValues[1].toDoubleOrNull() ?: return null
+            val num = mixedMatch.groupValues[2].toDoubleOrNull() ?: return null
+            val den = mixedMatch.groupValues[3].toDoubleOrNull() ?: return null
+            if (den <= 0.0) return null
+            return whole + (num / den)
+        }
+        val fracMatch = Regex("""^\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*$""").matchEntire(cleaned)
+        if (fracMatch != null) {
+            val num = fracMatch.groupValues[1].toDoubleOrNull() ?: return null
+            val den = fracMatch.groupValues[2].toDoubleOrNull() ?: return null
+            if (den <= 0.0) return null
+            return num / den
+        }
+        return cleaned.replace(",", ".").toDoubleOrNull()
+    }
+
+    fun formatParamDisplay(param: TrebuchetParam, displayValue: Double, units: UnitSystem): String {
+        return when (param) {
+            TrebuchetParam.RELEASE_PIN_ANGLE -> kotlin.math.round(displayValue).toInt().toString()
+            else -> formatMixedFraction(displayValue, maxDenom = 4)
+        }
+    }
+
     fun formatLength(meters: Double, units: UnitSystem): String = when (units) {
-        UnitSystem.METRIC -> String.format("%.1f cm", meters * 100.0)
-        UnitSystem.IMPERIAL -> String.format("%.2f in", meters * 39.3700787)
+        UnitSystem.METRIC -> "${formatMixedFraction(meters * 100.0, maxDenom = 4)} cm"
+        UnitSystem.IMPERIAL -> "${formatMixedFraction(meters * 39.3700787, maxDenom = 4)} in"
     }
 
     fun formatSmallLength(meters: Double, units: UnitSystem): String = when (units) {
-        UnitSystem.METRIC -> String.format("%.0f mm", meters * 1000.0)
-        UnitSystem.IMPERIAL -> String.format("%.2f in", meters * 39.3700787)
+        UnitSystem.METRIC -> "${formatMixedFraction(meters * 1000.0, maxDenom = 4)} mm"
+        UnitSystem.IMPERIAL -> "${formatMixedFraction(meters * 39.3700787, maxDenom = 4)} in"
     }
 
     fun formatMass(kg: Double, units: UnitSystem): String = when (units) {
-        UnitSystem.METRIC -> if (kg < 1.0) String.format("%.0f g", kg * 1000.0) else String.format("%.2f kg", kg)
+        UnitSystem.METRIC -> if (kg < 1.0) "${formatMixedFraction(kg * 1000.0, maxDenom = 4)} g" else "${formatMixedFraction(kg, maxDenom = 4)} kg"
         UnitSystem.IMPERIAL -> {
             val lb = kg * 2.20462262
-            if (lb < 1.0) String.format("%.1f oz", lb * 16.0) else String.format("%.2f lb", lb)
+            if (lb < 1.0) "${formatMixedFraction(lb * 16.0, maxDenom = 4)} oz" else "${formatMixedFraction(lb, maxDenom = 4)} lb"
         }
     }
 
     fun formatRange(meters: Double, units: UnitSystem): String = when (units) {
-        UnitSystem.METRIC -> String.format("%.1f m", meters)
-        UnitSystem.IMPERIAL -> String.format("%.1f ft", meters * 3.2808399)
+        UnitSystem.METRIC -> "${formatMixedFraction(meters, maxDenom = 4)} m"
+        UnitSystem.IMPERIAL -> "${formatMixedFraction(meters * 3.2808399, maxDenom = 4)} ft"
     }
 
     fun formatSpeed(mps: Double, units: UnitSystem): String = when (units) {
-        UnitSystem.METRIC -> String.format("%.1f m/s", mps)
-        UnitSystem.IMPERIAL -> String.format("%.1f ft/s", mps * 3.2808399)
+        UnitSystem.METRIC -> "${formatMixedFraction(mps, maxDenom = 4)} m/s"
+        UnitSystem.IMPERIAL -> "${formatMixedFraction(mps * 3.2808399, maxDenom = 4)} ft/s"
     }
 
     fun toDisplayNumber(param: TrebuchetParam, spec: TrebuchetSpec, units: UnitSystem, currentRangeM: Double): Double {

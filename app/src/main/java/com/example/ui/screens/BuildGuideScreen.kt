@@ -53,7 +53,7 @@ import com.example.domain.model.UnitSystem
 import com.example.ui.TrebuchetUiState
 import com.example.ui.components.SketchDashedRule
 import com.example.ui.components.SketchSheet
-import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LoraSerifFamily
 
 @Composable
 fun BuildGuideScreen(
@@ -290,8 +290,9 @@ private fun PlanSummaryCell(
         Text(
             text = value,
             style = MaterialTheme.typography.titleSmall.copy(
-                fontFamily = JetBrainsMonoFamily,
-                fontWeight = FontWeight.Bold
+                fontFamily = LoraSerifFamily,
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum"
             ),
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -434,8 +435,9 @@ private fun BuildStepCard(
                     Text(
                         text = String.format("%02d", step.stepNumber),
                         style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = JetBrainsMonoFamily,
-                            fontWeight = FontWeight.Bold
+                            fontFamily = LoraSerifFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontFeatureSettings = "tnum"
                         ),
                         color = if (checked) {
                             MaterialTheme.colorScheme.onTertiary
