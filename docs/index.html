@@ -9,7 +9,7 @@
   <title>Trebuchet Lab — Blueprint Trebuchet Calculator &amp; Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b2a4a;
@@ -27,8 +27,8 @@
       --verdigris-wash: #174d73;
       --sanguine: #ffb4ab;
       --sanguine-wash: #6b2226;
-      --sketch-font: 'Architects Daughter', 'Bradley Hand', 'Chalkboard SE', cursive;
-      --body-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      --sketch-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --body-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
       --mono-font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
       --radius: 11px;
     }
@@ -1045,6 +1045,7 @@
         <h2>Lumber &amp; Hardware Cut List</h2>
         <div class="dashed-rule"></div>
       </div>
+      <p id="measurementNote" style="font-size:0.82rem; color:var(--graphite); margin:0 0 8px;">Inch dimensions are rounded to the nearest ¼ in for display; dimensions below ¼ in retain decimal precision. Verify actual dimensions and fit before cutting.</p>
       <div id="cutListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
       <div class="section-head">
@@ -1190,12 +1191,22 @@
         };
       }
 
+      function formatQuarterInches(m) {
+        var inches = m / 0.0254;
+        var abs = Math.abs(inches);
+        if (abs > 0 && abs < 0.25) return (inches < 0 ? '−' : '') + abs.toFixed(2) + ' in';
+        var quarters = Math.round(abs * 4);
+        var whole = Math.floor(quarters / 4);
+        var fraction = ['', '¼', '½', '¾'][quarters % 4];
+        return (inches < 0 && quarters ? '−' : '') + (whole ? String(whole) : (fraction ? '' : '0')) + (whole && fraction ? ' ' : '') + fraction + ' in';
+      }
+
       function formatLength(m, unit) {
-        return unit === 'METRIC' ? (m * 100.0).toFixed(1) + ' cm' : (m * 39.3700787).toFixed(2) + ' in';
+        return unit === 'METRIC' ? (m * 100.0).toFixed(1) + ' cm' : formatQuarterInches(m);
       }
 
       function formatSmallLength(m, unit) {
-        return unit === 'METRIC' ? (m * 1000.0).toFixed(0) + ' mm' : (m * 39.3700787).toFixed(2) + ' in';
+        return unit === 'METRIC' ? (m * 1000.0).toFixed(0) + ' mm' : formatQuarterInches(m);
       }
 
       function formatMass(kg, unit) {
@@ -2054,7 +2065,7 @@
           html += '<div class="section-head"><div class="diamond"></div><h2>' + grp.title + '</h2><div class="dashed-rule"></div></div>';
           PARAMS.filter(function (pm) { return pm.group === grp.key; }).forEach(function (pm) {
             var val = paramToDisplay(pm.key, spec, sim);
-            var formatted = pm.key === 'RELEASE_PIN_ANGLE' ? val.toFixed(0) : (val >= 10 ? val.toFixed(1) : val.toFixed(2));
+            var formatted = paramUnitSuffix(pm.key) === 'in' ? (Math.round(val * 4) / 4).toFixed(2) : (pm.key === 'RELEASE_PIN_ANGLE' ? val.toFixed(0) : (val >= 10 ? val.toFixed(1) : val.toFixed(2)));
             var isDriver = state.lastDriver === pm.key;
             var badge = isDriver
               ? '<span class="status-badge driver">DRIVER</span>'
@@ -2066,7 +2077,7 @@
               '</div>' +
               '<div class="param-controls">' +
                 '<button type="button" class="step-btn" data-step="-1" data-param="' + pm.key + '" aria-label="Decrease ' + pm.label + '">−</button>' +
-                '<div class="input-wrap"><input type="number" step="any" inputmode="decimal" data-param-input="' + pm.key + '" value="' + formatted + '"><span class="unit-suffix">' + paramUnitSuffix(pm.key) + '</span></div>' +
+                '<div class="input-wrap"><input type="number" step="' + (paramUnitSuffix(pm.key) === 'in' ? '0.25' : 'any') + '" inputmode="decimal" data-param-input="' + pm.key + '" value="' + formatted + '"><span class="unit-suffix">' + paramUnitSuffix(pm.key) + '</span></div>' +
                 '<button type="button" class="step-btn" data-step="1" data-param="' + pm.key + '" aria-label="Increase ' + pm.label + '">+</button>' +
               '</div>' +
             '</div>';
@@ -2086,7 +2097,7 @@
             var cur = paramToDisplay(key, state.spec, state.sim);
             var next = key === 'RELEASE_PIN_ANGLE'
               ? clamp(cur + dir * 2, 15, 65)
-              : Math.max(cur * (dir > 0 ? 1.08 : 0.92), 0.1);
+              : (paramUnitSuffix(key) === 'in' ? Math.max((Math.round(cur * 4) + dir) / 4, 0.25) : Math.max(cur * (dir > 0 ? 1.08 : 0.92), 0.1));
             updateParam(key, displayToSi(key, next));
           });
         });
@@ -2124,6 +2135,7 @@
         var canLaunch = sim.status === 'SUCCESS' || sim.status === 'GEOMETRY_COLLISION';
         document.getElementById('guideRange').textContent = canLaunch ? formatRange(sim.rangeM, u) : '—';
 
+        document.getElementById('measurementNote').hidden = u !== 'IMPERIAL';
         var cuts = generateCutList(spec);
         var cutEl = document.getElementById('cutListContainer');
         cutEl.innerHTML = cuts.map(function (c) {
