@@ -33,7 +33,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           umask 077
-          KEYSTORE="$RUNNER_TEMP/upload.jks"
+          KEYSTORE="$GITHUB_WORKSPACE/my-upload-key.jks"
           trap 'rm -f "$KEYSTORE"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
 
