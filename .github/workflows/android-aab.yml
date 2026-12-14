@@ -1,0 +1,55 @@
+name: Build Trebuchet Lab Signed AAB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
+
+      - name: Build release AAB
+        run: bash ./gradlew --no-daemon :app:bundleRelease
+
+      - name: Sign release AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          KEYSTORE="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+
+          cp app/build/outputs/bundle/release/app-release.aab Trebuchet-Lab.aab
+
+          jarsigner \
+            -keystore "$KEYSTORE" \
+            -storepass:env KEYSTORE_PASSWORD \
+            -keypass:env KEYSTORE_PASSWORD \
+            Trebuchet-Lab.aab upload
+
+          jarsigner -verify Trebuchet-Lab.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Trebuchet-Lab-AAB
+          path: Trebuchet-Lab.aab
+          if-no-files-found: error
+          retention-days: 30
